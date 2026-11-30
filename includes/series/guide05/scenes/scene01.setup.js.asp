@@ -31,6 +31,8 @@ function setupGuide05Scene01(canvas){
   var meA = K.member({ id: 'g05-s01-ma', label: '본인', cap: 'x', kind: 'self', size: 'sm' });
   var meACap = G05.baseCap(meA, true, false);
   var tagA = K.tag(0);
+  /* 숫자 없이 '추천포인트 P'만 표시 */
+  if(tagA.numNode) tagA.numNode.style.display = 'none';
   var tagWrap = K.el('div', 'g05-tagwrap');
   var tagASlot;
   tagWrap.appendChild(tagA);

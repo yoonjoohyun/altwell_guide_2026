@@ -49,8 +49,12 @@ async function runGuide05Scene01(tl, A, ctx){
   /* 추천포인트 1P: Base 사업자 뱃지 하단 */
   if(await X(T.A.coin)) return;
   await K.open(A.tagASlot, sch);
-  await K.fly(A.prodsA[1].querySelector('.g04-product') || A.prodsA[1], A.tagA, A.stage, { text: '1P' });
-  K.tagSet(A.tagA, 1, true);
+  await K.fly(A.prodsA[1].querySelector('.g04-product') || A.prodsA[1], A.tagA, A.stage, { text: 'P' });
+  if(A.tagA.tagNode){
+    A.tagA.tagNode.classList.remove('is_bump');
+    void A.tagA.tagNode.offsetWidth;
+    A.tagA.tagNode.classList.add('is_bump');
+  }
 
   if(await X(T.A.out)) return;
   await K.leave(A.paneA, sch);
