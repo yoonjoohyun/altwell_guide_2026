@@ -110,7 +110,7 @@ Function FindSimVoice(fso, seriesId, partId)
   Dim name, seriesKey
   seriesKey = LCase(seriesId)
   FindSimVoice = ""
-  If seriesKey <> "guide01" And seriesKey <> "guide02" And seriesKey <> "guide03" Then Exit Function
+  If seriesKey <> "guide01" And seriesKey <> "guide02" And seriesKey <> "guide03" And seriesKey <> "guide04" And seriesKey <> "guide05" Then Exit Function
   If partId = "simclose" Then
     name = seriesKey & "_step_close"
   ElseIf RegExpTest("^sim[0-9]{2}(-[12])?$", partId) Then

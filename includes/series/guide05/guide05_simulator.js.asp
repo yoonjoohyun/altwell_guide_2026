@@ -261,7 +261,7 @@ var Guide05Simulator = (function(){
     {
       mode: 'quiz', config: Guide05Scene01Config, scene: Guide05Scene01,
       setup: setupGuide05Scene01, run: runGuide05Scene01,
-      title: '매칭보너스란 무엇일까요?',
+      title: '매칭보너스 수혜 조건',
       question: '매칭보너스를 받기 위한 본인 조건은?',
       choices: [
         'Base 사업자 유지 + SP 이상 지위여야 받는다',
@@ -275,50 +275,50 @@ var Guide05Simulator = (function(){
       mode: 'quiz', config: Guide05Scene02Config, scene: Guide05Scene02,
       setup: setupGuide05Scene02, run: runGuide05Scene02,
       title: '지위별 매칭보너스',
-      question: 'FC가 하위 Base 사업자 3명을 두었다면 매칭보너스는?',
-      choices: ['9P', '12P', '15P'],
+      question: '본인이 FC일 경우, 하위 베이스사업자 1명당 받을 수 있는 포인트로 알맞은 것은?',
+      choices: ['최대 3 포인트', '최대 4 포인트', '최대 5 포인트'],
       answer: 1,
-      feedback: 'FC는 하위 Base 사업자 1명당 4P이므로 3명이면 12P입니다. (SP 3P, FC 4P, GC·DC·RF 5P)'
+      feedback: 'FC는 하위 Base 사업자 1명당 4P를 받습니다. (SP 3P, FC 4P, GC·DC·RF 5P)'
     },
     {
       mode: 'quiz', config: Guide05Scene03Config, scene: Guide05Scene03,
       setup: setupGuide05Scene03, run: runGuide05Scene03,
-      title: '산정에서 제외되는 경우',
-      question: '매칭보너스 산정에서 제외되는 것은?',
+      title: '산정에서 제외되는 조건',
+      question: '매칭보너스 포인트 산정 시 제외되는 조건은?',
       choices: [
         '하위 조직의 Base 사업자',
         '본인보다 낮은 지위의 조직',
-        '본인 Base 사업자 실적과 동급·추월 조직'
+        '본인 지위와 동급&추월 조직'
       ],
       answer: 2,
-      feedback: '본인 실적과 동급·추월 지위 조직의 Base 사업자는 산정에서 제외됩니다.'
+      feedback: '본인 지위와 동급이거나 추월된 조직의 Base사업자 포인트는 산정에서 제외됩니다.'
     },
     {
       mode: 'quiz', config: Guide05Scene04Config, scene: Guide05Scene04,
       setup: setupGuide05Scene04, run: runGuide05Scene04,
       title: '남은 포인트는 상위로',
-      question: 'Base 사업자 1명의 5P 중 SP가 3P를 받으면 남은 2P는?',
+      question: '본인(GC), 직1대(SP), 직2대(P) 모두 Base사업자일때 직2대에서 발생된 5포인트 중 본인에게 이어지는 포인트는?',
       choices: [
-        '상위 지위(예: GC)에게 이어진다',
-        '소멸된다',
-        '다시 하위 사업자에게 돌아간다'
+        '2 포인트',
+        '3 포인트',
+        '5 포인트'
       ],
       answer: 0,
-      feedback: '남은 포인트는 소멸 없이 상위로 이어져 GC는 나머지 2P를 받습니다.'
+      feedback: '1대 SP가 3P를 먼저 받고, 남은 2P가 상위인 본인(GC)에게 이어집니다.'
     },
     {
-      mode: 'build', title: '매칭보너스 계산하기 (쉬움)', lockExcluded: true,
+      mode: 'build', title: '매칭보너스 계산하기 (하)', lockExcluded: true,
       prompt: '본인(SP)의 0~3대 조직도입니다. 각 멤버 옆에서 본인이 받을 몫을 고르면 총 매칭보너스가 계산됩니다.',
       rateLines: ['SP는 하위 Base사업자 1명당 3P', '동급&추월 조직은 포인트 X'],
       build: guide05SimEasyTree,
       success: '활성 멤버 6명 × 3P = 18P입니다. 본인과 동급(SP)·추월(FC) 조직은 0P로 제외됩니다.'
     },
     {
-      mode: 'build', title: '매칭보너스 계산하기 (보통)', lockExcluded: false,
+      mode: 'build', title: '매칭보너스 계산하기 (상)', lockExcluded: false,
       prompt: '본인(GC)의 조직도입니다. 모든 멤버가 본인에게 주는 몫을 직접 골라 총 매칭보너스를 완성하세요.',
       rateLines: ['SP : 3P', 'FC : 4P', 'GC↑~ : 5P', '남은 몫은 상위로', '동급&추월 조직은 포인트 X'],
       build: guide05SimNormalTree,
-      success: '합계 20P입니다. 중간 SP·FC는 자기보다 낮은 지위에서만 몫을 가져가고, 동급 SP 아래는 5P가 그대로 본인에게 옵니다. 파란 회원과 동급(GC) 조직은 0P입니다.'
+      success: '합계 20P입니다. 중간 SP·FC는 자기보다 낮은 지위에서만 몫을 가져가고, 동급 SP 아래는 5P가 그대로 본인에게 옵니다. 본인과 동급인 GC의 조직은 0P입니다.'
     }
   ];
 
@@ -673,6 +673,7 @@ var Guide05Simulator = (function(){
       }
     }
     setChrome(STEPS.length, true);
+    if(typeof SimVoice !== 'undefined') SimVoice.playClose('guide05');
     releaseScenes();
     if(typeof GuideClosePanel !== 'undefined'){
       GuideClosePanel.showSimulatorEnd(canvasEl(), {
@@ -697,6 +698,7 @@ var Guide05Simulator = (function(){
     syncQuizCompact();
     setChrome(index, false);
     if(label) label.textContent = '매칭보너스 알아보기';
+    if(typeof SimVoice !== 'undefined') SimVoice.playStep('guide05', index);
   }
 
   function reopen(stepIndex){

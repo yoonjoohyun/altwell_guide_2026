@@ -43,6 +43,7 @@
 <!--#include file="includes/series/guide04/scenes/scene04.constants.js.asp"-->
 <!--#include file="includes/series/guide04/scenes/scene04.setup.js.asp"-->
 <!--#include file="includes/series/guide04/scenes/scene04.js.asp"-->
+<!--#include file="includes/sim_voice.js.asp"-->
 <!--#include file="includes/sim_sfx.js.asp"-->
 <!--#include file="includes/components/guide_close_panel.js.asp"-->
 <!--#include file="includes/series/guide04/guide04_simulator.js.asp"-->

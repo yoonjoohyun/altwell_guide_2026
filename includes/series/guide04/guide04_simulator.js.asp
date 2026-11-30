@@ -185,7 +185,7 @@ var Guide04Simulator = (function(){
     {
       mode: 'quiz', config: Guide04Scene01Config, scene: Guide04Scene01,
       setup: setupGuide04Scene01, run: runGuide04Scene01,
-      title: '추천보너스란 무엇일까요?',
+      title: '추천보너스 조건',
       question: '추천보너스를 받기 위한 본인 조건으로 맞는 것은?',
       choices: [
         '자격과 관계없이 추천 회원이 있으면 받는다',
@@ -225,7 +225,7 @@ var Guide04Simulator = (function(){
       mode: 'quiz', config: Guide04Scene04Config, scene: Guide04Scene04,
       setup: setupGuide04Scene04, run: runGuide04Scene04,
       title: '추천관계와 포인트 산정 기준',
-      question: '추천관계와 포인트 산정에 대해 맞는 것은?',
+      question: '추천관계와 포인트 산정 기준에 대하여 맞는 것은?',
       choices: [
         '본인 이용 실적도 내 추천포인트에 포함된다',
         '등록 후에도 추천인은 자유롭게 바꿀 수 있다',
@@ -270,7 +270,7 @@ var Guide04Simulator = (function(){
     },
     {
       mode: 'build', kind: 'toggle', title: '추천포인트 종합 문제',
-      prompt: '본인의 Base 사업자 자격과 추천 회원 3명의 오토십 구독, 스타트팩 구매를 선택해 이번 달 추천포인트 7P를 만드세요.',
+      prompt: '추천보너스를 받기 위한 본인 조건과 추천 회원의 조건을 선택하여 본인이 받는 추천보너스가 도합 7포인트가 되게 설정해보세요. ',
       goal: 7,
       selfFields: ['base'],
       members: [
@@ -657,6 +657,7 @@ var Guide04Simulator = (function(){
       }
     }
     setChrome(STEPS.length, true);
+    if(typeof SimVoice !== 'undefined') SimVoice.playClose('guide04');
     releaseScenes();
     if(typeof GuideClosePanel !== 'undefined'){
       GuideClosePanel.showSimulatorEnd(canvasEl(), {
@@ -681,6 +682,7 @@ var Guide04Simulator = (function(){
     syncQuizCompact();
     setChrome(index, false);
     if(label) label.textContent = '추천보너스 알아보기';
+    if(typeof SimVoice !== 'undefined') SimVoice.playStep('guide04', index);
   }
 
   function reopen(stepIndex){
