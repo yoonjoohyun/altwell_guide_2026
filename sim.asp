@@ -103,6 +103,23 @@ ListSectionActive = "sim"
           </div>
         </div>
       </div>
+      <div class="sc-card entry-nav-card" data-entry-href="<%=GuideAppRoot()%>/guide05_simulator.asp">
+        <div class="sc-thumb t5">
+          <div class="sc-thumb-glow"></div>
+          <div class="sc-thumb-icon">MATCHING<br>BONUS<br>SIM</div>
+          <div class="sc-badge">NEW</div>
+        </div>
+        <div class="sc-body">
+          <div class="sc-label">Interactive Content</div>
+          <div class="sc-title">매칭보너스 알아보기</div>
+          <div class="sc-desc">매칭보너스의 핵심을 퀴즈로 복습한 뒤, 0~3대 조직도에서 본인에게 들어올 매칭보너스를 직접 계산해 보는 실습 콘텐츠입니다.</div>
+          <div class="sc-meta-list">챕터 6개</div>
+          <div class="sc-footer">
+            <span class="sc-meta">쉬움 · 보통</span>
+            <button type="button" class="sc-go">시작하기 ▶</button>
+          </div>
+        </div>
+      </div>
     </div>
     </div>
     </div>
