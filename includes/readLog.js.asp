@@ -6,12 +6,15 @@ var ReadLog = (function(){
     guide01: { id: 1, title: 'autoship_guide' },
     guide02: { id: 2, title: 'startpack_guide' },
     guide03: { id: 3, title: 'basebusiness_guide' },
-    guide04: { id: 7, title: 'recommend_bonus_guide' }
+    guide04: { id: 7, title: 'recommend_bonus_guide' },
+    guide05: { id: 9, title: 'matching_bonus_guide' }
   };
   var SIM = {
     guide01: { id: 4, title: 'autoship_quiz' },
     guide02: { id: 5, title: 'startpack_quiz' },
-    guide03: { id: 6, title: 'basebusiness_sim' }
+    guide03: { id: 6, title: 'basebusiness_sim' },
+    guide04: { id: 8, title: 'recommend_bonus_sim' },
+    guide05: { id: 10, title: 'matching_bonus_sim' }
   };
   var sent = {};
 

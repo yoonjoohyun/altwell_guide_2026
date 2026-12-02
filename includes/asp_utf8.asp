@@ -23,4 +23,4 @@ Function GuideAppRoot()
   End If
 End Function
 %>
-<!--#include virtual="/smart_guide_login.asp"-->
+<%<!--#include virtual="/altwell_smart_guide/smart_guide_login.asp"-->%>

@@ -308,14 +308,14 @@ var Guide05Simulator = (function(){
     },
     {
       mode: 'build', title: '매칭보너스 계산하기 (하)', lockExcluded: true,
-      prompt: '본인(SP)의 0~3대 조직도입니다. 각 멤버 옆에서 본인이 받을 몫을 고르면 총 매칭보너스가 계산됩니다.',
+      prompt: '조직도를 보고 각 멤버별로 본인에게 발생하는 매칭포인트를 선택하여 계산해보세요.',
       rateLines: ['SP는 하위 Base사업자 1명당 3P', '동급&추월 조직은 포인트 X'],
       build: guide05SimEasyTree,
       success: '활성 멤버 6명 × 3P = 18P입니다. 본인과 동급(SP)·추월(FC) 조직은 0P로 제외됩니다.'
     },
     {
       mode: 'build', title: '매칭보너스 계산하기 (상)', lockExcluded: false,
-      prompt: '본인(GC)의 조직도입니다. 모든 멤버가 본인에게 주는 몫을 직접 골라 총 매칭보너스를 완성하세요.',
+      prompt: '조직도를 보고 각 멤버별로 본인에게 발생하는 매칭포인트를 선택하여 계산해보세요.',
       rateLines: ['SP : 3P', 'FC : 4P', 'GC↑~ : 5P', '남은 몫은 상위로', '동급&추월 조직은 포인트 X'],
       build: guide05SimNormalTree,
       success: '합계 20P입니다. 중간 SP·FC는 자기보다 낮은 지위에서만 몫을 가져가고, 동급 SP 아래는 5P가 그대로 본인에게 옵니다. 본인과 동급인 GC의 조직은 0P입니다.'
