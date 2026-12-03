@@ -177,6 +177,97 @@ function setupGuide04SimBuild(canvas, step, handlers){
   };
 }
 
+/* 문제풀이 선택 가이드: 손가락 포인터가 다음에 선택할 선택지를 차례로 가리킨다.
+   정답을 알려주지 않고 "여기를 눌러 고르세요"만 안내하며, 선택하면 다음 선택지로 옮겨 가고 모두 고르면 사라진다. */
+/* 선택 가이드: 선택지 패널 바깥 상단에 ▼ Click! 만 표시한다 (정답 힌트는 주지 않는다) */
+function guide04SimGuide(A, step){
+  var K = G04Kit;
+  var panels = [];
+  var touched = {};
+  var hidden = false;
+  var timers = [];
+  var i;
+
+  function boxOf(node, cls){
+    var n = node;
+    while(n && n !== A.board){
+      if(n.classList && n.classList.contains(cls)) return n;
+      n = n.parentNode;
+    }
+    return null;
+  }
+  function add(el, keys){
+    var b;
+    if(!el) return;
+    b = K.el('div', 'g04sim-click is-hidden');
+    b.appendChild(K.el('span', 'g04sim-click-txt', 'Click!'));
+    b.insertBefore(K.el('span', 'g04sim-click-arrow', '\u25BC'), b.firstChild);
+    A.board.appendChild(b);
+    panels.push({ el: el, keys: keys, badge: b });
+  }
+
+  add(boxOf(A.selfBox.btns.base[0], 'g04sim-box'), ['self:base']);
+  if(step.kind === 'coin'){
+    add(boxOf(A.coins[0], 'g04sim-tray'), ['coin']);
+  }else{
+    for(i = 0; i < A.cards.length; i++){
+      add(boxOf(A.cards[i].box.btns.auto[0], 'g04sim-box'), ['m' + i + ':auto', 'm' + i + ':pack']);
+    }
+  }
+
+  function done(p){
+    var n;
+    for(n = 0; n < p.keys.length; n++){
+      if(touched[p.keys[n]]) return true;
+    }
+    return false;
+  }
+
+  function place(){
+    var br = A.board.getBoundingClientRect();
+    var r = A.board.offsetWidth ? br.width / A.board.offsetWidth : 1;
+    var n;
+    var pr;
+    var p;
+    if(!(r > 0)) r = 1;
+    for(n = 0; n < panels.length; n++){
+      p = panels[n];
+      pr = p.el.getBoundingClientRect();
+      p.badge.style.left = ((pr.left + pr.width / 2 - br.left) / r) + 'px';
+      p.badge.style.top = ((pr.top - br.top) / r - 4) + 'px';
+    }
+  }
+
+  function clearTimers(){
+    while(timers.length) window.clearTimeout(timers.pop());
+  }
+
+  function show(){
+    var n;
+    place();
+    for(n = 0; n < panels.length; n++){
+      panels[n].badge.classList.toggle('is-hidden', hidden || done(panels[n]));
+    }
+    clearTimers();
+    timers.push(window.setTimeout(place, 120));
+    timers.push(window.setTimeout(place, 600));
+  }
+
+  timers.push(window.setTimeout(show, 700));
+
+  return {
+    touch: function(key){
+      touched[key] = true;
+      show();
+    },
+    update: function(isSolved){
+      hidden = !!isSolved;
+      if(hidden) show();
+    },
+    place: function(){ place(); }
+  };
+}
+
 var Guide04Simulator = (function(){
   var KEYS = ['A', 'B', 'C'];
 
@@ -347,6 +438,7 @@ var Guide04Simulator = (function(){
     Guide04.resetScene('g04-sim-canvas');
     Guide04.mountStage(canvas, 'g04-sim-canvas');
     currentAssets = setupGuide04SimBuild(canvas, step, { onPick: onPick, onCoin: onCoin });
+    currentAssets.guide = guide04SimGuide(currentAssets, step);
   }
 
   /* ───── 문제풀이 상태 반영 ───── */
@@ -362,6 +454,7 @@ var Guide04Simulator = (function(){
     A.self.icon.classList.toggle('member_base_self', !!st.self.base);
     A.baseDock.classList.toggle('is-hidden', !st.self.base);
     refreshBox(A.selfBox, st.self, isSolved);
+    if(A.guide) A.guide.update(isSolved);
 
     if(step.kind === 'coin'){
       for(i = 0; i < A.coins.length; i++){
@@ -415,6 +508,7 @@ var Guide04Simulator = (function(){
     data = who === 'self' ? board.self : board.m[idx];
     data[key] = Number(val);
     applyBuild();
+    if(currentAssets && currentAssets.guide) currentAssets.guide.touch(who === 'self' ? 'self:' + key : 'm' + idx + ':' + key);
   }
 
   function onCoin(val){
@@ -423,6 +517,7 @@ var Guide04Simulator = (function(){
     board.coin = val;
     applyBuild();
     if(currentAssets && currentAssets.tag) G04Kit.tagSet(currentAssets.tag, val, true);
+    if(currentAssets && currentAssets.guide) currentAssets.guide.touch('coin');
   }
 
   function failText(step, st){
@@ -767,6 +862,9 @@ var Guide04Simulator = (function(){
     document.title = '추천보너스 알아보기 시뮬레이션 - ALTWELL SMART GUIDE';
     for(i = 0; i < STEPS.length; i++) solved[i] = false;
     bind();
+    window.addEventListener('resize', function(){
+      if(currentAssets && currentAssets.guide) currentAssets.guide.place();
+    });
     startSceneFromQuery();
     motionToken++;
     renderStep();

@@ -1,6 +1,6 @@
 /* guide05 시뮬레이션 — 0~3대 조직도 (기본 멤버 에셋 + 멤버별 몫 선택) */
 .g05sim-board{position:relative;gap:10px;padding:16px 22px 14px;align-items:center}
-.g04-tree.g05sim-tree{position:relative;display:block;flex:none;margin-top:74px;gap:0}
+.g04-tree.g05sim-tree{position:relative;display:block;flex:none;margin-top:92px;gap:0}
 .g05sim-tree .g04-lines{z-index:0}
 .g05sim-node{position:absolute;width:84px;z-index:1}
 .g05sim-node .g04-member{--g04-member:84px}
@@ -12,16 +12,18 @@
 /* 지위 메달 — RANK MEDAL(lev_*) 디자인, 크기 28px(= --size 42px) */
 .g05sim-medal{position:absolute;right:-8px;bottom:8px;z-index:4;line-height:0}
 .g05sim-medal > div,.g05sim-medal > span{--size:42px}
+.g05sim-node:not(.is-self) .g05sim-medal{right:-14px;bottom:19px;transform:scale(1.5);transform-origin:50% 50%}
 .g05sim-medal.is-lg{position:static;display:inline-flex}
 .g05sim-medal.is-lg > span{--size:33px}
 .g05sim-lgrank{gap:3px}
 /* 멤버 우측 선택칸 */
 .g05sim-pick{
-  position:absolute;left:92px;top:6px;width:42px;display:flex;flex-direction:column;gap:5px;z-index:3
+  position:absolute;left:100px;top:-4px;box-sizing:border-box;width:70px;padding:7px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3;
+  border-radius:14px;background:#fff;border:2px solid #cbd5e1;box-shadow:0 6px 14px rgba(15,23,42,.1)
 }
 .g05sim-opt{
-  width:42px;height:24px;border-radius:12px;border:2px solid #c9a41a;background:#fff8d6;color:#6b5200;
-  font-family:inherit;font-size:13px;font-weight:900;line-height:1;cursor:pointer;padding:0;
+  width:54px;height:31px;border-radius:16px;border:2px solid #c9a41a;background:#fff8d6;color:#6b5200;
+  font-family:inherit;font-size:17px;font-weight:900;line-height:1;cursor:pointer;padding:0;
   transition:background .15s,transform .15s,box-shadow .15s
 }
 .g05sim-opt:hover:not(:disabled){background:#ffe98a;transform:scale(1.06)}
@@ -32,15 +34,27 @@
 .g05sim-pick.is-bad .g05sim-opt.is-on{border-color:#ee3338;box-shadow:0 0 0 2px rgba(238,51,56,.4)}
 .g05sim-node.is-ok .g05sim-opt.is-on{background:#16a34a;border-color:#0f7a37;color:#fff;box-shadow:none}
 .g05sim-pick.is-fixed{
-  height:44px;top:18px;border-radius:10px;border:2px dashed #aab4c2;background:#eef1f5;
-  align-items:center;justify-content:center;gap:2px
+  height:62px;top:14px;border:2px dashed #aab4c2;background:#eef1f5;box-shadow:none;
+  justify-content:center;gap:3px
 }
-.g05sim-fixv{font-size:14px;font-weight:900;color:#64748b;line-height:1}
-.g05sim-fixl{font-size:10.5px;font-weight:800;color:#94a3b8;line-height:1}
+.g05sim-fixv{font-size:17px;font-weight:900;color:#64748b;line-height:1}
+.g05sim-fixl{font-size:12px;font-weight:800;color:#94a3b8;line-height:1}
 .g05sim-node.is-dim .g04-member{opacity:.45;filter:grayscale(.5)}
+/* 본인 멤버 — 130% 확대 + 푸른 빛 강조 (부착 뱃지도 130%) */
+.g05sim-node.is-self .g05sim-medal{right:-24px;bottom:19px;transform:scale(1.7);transform-origin:50% 50%}
+.g05sim-node.is-self .g05-basecap{transform:scale(1.3);transform-origin:50% 0}
+.g05sim-node.is-self .member_icon{
+  transform:scale(1.3);transform-origin:50% 100%;
+  animation:g05sim-glow 1.8s ease-in-out infinite
+}
+@keyframes g05sim-glow{
+  0%,100%{filter:drop-shadow(0 0 5px rgba(59,130,246,.6)) drop-shadow(0 0 12px rgba(59,130,246,.4))}
+  50%{filter:drop-shadow(0 0 10px rgba(59,130,246,1)) drop-shadow(0 0 26px rgba(59,130,246,.65))}
+}
+@media(prefers-reduced-motion:reduce){.g05sim-node.is-self .member_icon{animation:none;filter:drop-shadow(0 0 10px rgba(59,130,246,.85))}}
 /* 총 매칭보너스 태그 */
 .g05sim-tag{
-  position:absolute;left:50%;top:-68px;transform:translateX(-50%);white-space:nowrap;z-index:6;
+  position:absolute;left:50%;top:-92px;transform:translateX(-50%);white-space:nowrap;z-index:6;
   padding:8px 24px;border-radius:999px;background:linear-gradient(180deg,#ffe98a,#f3c722);
   box-shadow:inset 0 0 0 4px #c79a07;color:#4a3600;font-size:28px;font-weight:800;line-height:1.1
 }

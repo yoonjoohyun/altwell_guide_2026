@@ -127,8 +127,8 @@ function setupGuide05SimBuild(canvas, step, handlers){
   var tree = K.el('div', 'g04-tree g05sim-tree');
   var svg = K.svgLayer();
   var root = step.build();
-  var UNIT = 142;
-  var ROW = 142;
+  var UNIT = 186;
+  var ROW = 160;
   var nodes = [];
   var leaf = 0;
   var tagWrap = K.el('div', 'g05sim-tag', '');
@@ -162,7 +162,7 @@ function setupGuide05SimBuild(canvas, step, handlers){
     var kind = node.depth === 0 ? 'self' : (node.base ? 'partner' : 'plain');
     var lock = !!step.lockExcluded && node.excl;
     var mem = K.member({ id: 'g05sim-n' + node.id, label: node.depth === 0 ? '본인' : node.depth + '대', kind: kind, size: 'sm' });
-    var el = K.el('div', 'g05sim-node' + (lock ? ' is-lock' : ''));
+    var el = K.el('div', 'g05sim-node' + (lock ? ' is-lock' : '') + (node.depth === 0 ? ' is-self' : ''));
     var pick = null;
     if(!node.base) hasBlue = true;
     if(node.base) G05.baseCap(mem, true, false);
@@ -252,6 +252,61 @@ function setupGuide05SimBuild(canvas, step, handlers){
   });
 
   return { simBuild: true, stage: m.stage, board: board, goal: goal, tree: tree, root: root, nodes: nodes, tag: tagWrap };
+}
+
+/* 선택 가이드: 선택지 패널 바깥 상단에 ▼ Click! 표시 (정답 힌트는 주지 않는다) */
+function guide05SimGuide(A){
+  var K = G04Kit;
+  var panels = [];
+  var touched = {};
+  var hidden = false;
+  var timers = [];
+
+  A.nodes.forEach(function(n){
+    var b;
+    if(n.depth === 0 || !n.pickEl || !n.btns.length) return;
+    b = K.el('div', 'g04sim-click is-hidden');
+    b.appendChild(K.el('span', 'g04sim-click-arrow', '\u25BC'));
+    b.appendChild(K.el('span', 'g04sim-click-txt', 'Click!'));
+    A.board.appendChild(b);
+    panels.push({ id: n.id, el: n.pickEl, badge: b });
+  });
+
+  function place(){
+    var br = A.board.getBoundingClientRect();
+    var r = A.board.offsetWidth ? br.width / A.board.offsetWidth : 1;
+    var i;
+    var pr;
+    if(!(r > 0)) r = 1;
+    for(i = 0; i < panels.length; i++){
+      pr = panels[i].el.getBoundingClientRect();
+      panels[i].badge.style.left = ((pr.left + pr.width / 2 - br.left) / r) + 'px';
+      panels[i].badge.style.top = ((pr.top - br.top) / r - 4) + 'px';
+    }
+  }
+
+  function clearTimers(){
+    while(timers.length) window.clearTimeout(timers.pop());
+  }
+
+  function show(){
+    var i;
+    place();
+    for(i = 0; i < panels.length; i++){
+      panels[i].badge.classList.toggle('is-hidden', hidden || !!touched[panels[i].id]);
+    }
+    clearTimers();
+    timers.push(window.setTimeout(place, 150));
+    timers.push(window.setTimeout(place, 700));
+  }
+
+  timers.push(window.setTimeout(show, 800));
+
+  return {
+    touch: function(id){ touched[id] = true; show(); },
+    update: function(isSolved){ hidden = !!isSolved; if(hidden) show(); },
+    place: function(){ place(); }
+  };
 }
 
 var Guide05Simulator = (function(){
@@ -383,6 +438,7 @@ var Guide05Simulator = (function(){
     Guide04.resetScene('g04-sim-canvas');
     Guide04.mountStage(canvas, 'g04-sim-canvas');
     currentAssets = setupGuide05SimBuild(canvas, step, { onPick: onPick });
+    currentAssets.guide = guide05SimGuide(currentAssets);
   }
 
   /* ───── 문제풀이 상태 반영 ───── */
@@ -417,6 +473,7 @@ var Guide05Simulator = (function(){
     if(step.lockExcluded && total == null) total = null;
     A.tag.innerHTML = '매칭보너스 <b>' + (total == null ? '?' : total) + '</b>P';
     A.goal.classList.toggle('is-met', isSolved);
+    if(A.guide) A.guide.update(isSolved);
     Guide05SimLayout.schedule();
   }
 
@@ -426,6 +483,7 @@ var Guide05Simulator = (function(){
     board.picks[id] = val;
     board.bad[id] = false;
     applyBuild();
+    if(currentAssets && currentAssets.guide) currentAssets.guide.touch(id);
   }
 
   function needNodes(){
