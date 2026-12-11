@@ -705,7 +705,8 @@
 .g04-s05-ab{display:flex;align-items:flex-start;justify-content:center;gap:34px;position:relative;z-index:1}
 .g04-s05-months{display:flex;gap:6px;justify-content:center}
 .g04-monthchip{padding:3px 10px;border-radius:999px;background:#fff;border:2px solid #2c51ca;color:#1034ac;font-size:13px;font-weight:800;white-space:nowrap;font-family:var(--font-sans,'MinSansVF',sans-serif)}
-.g04-cashbox{display:inline-flex;align-items:center;padding:8px 16px;border-radius:12px;background:linear-gradient(145deg,#0f766e,#14a085);color:#fff;font-size:18px;font-weight:900;white-space:nowrap;box-shadow:0 5px 14px rgba(15,118,110,.3);font-family:var(--font-sans,'MinSansVF',sans-serif)}
+.g04-cashbox{display:inline-flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:8px 16px;border-radius:12px;background:linear-gradient(145deg,#0f766e,#14a085);color:#fff;font-size:18px;font-weight:900;white-space:nowrap;box-shadow:0 5px 14px rgba(15,118,110,.3);font-family:var(--font-sans,'MinSansVF',sans-serif)}
+.g04-cashbox-em{font-size:24px;font-weight:900;color:#ffe373;letter-spacing:-.02em;line-height:1.15;text-shadow:0 2px 0 rgba(0,0,0,.18)}
 .g04-s05-final{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:1}
 .g04-s05-finalprods{display:flex;flex-direction:column;align-items:center;gap:6px}
 .g04-num{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ee3338;color:#fff;font-size:17px;font-weight:900;font-family:var(--font-sans,'MinSansVF',sans-serif);box-shadow:0 3px 8px rgba(238,51,56,.35)}

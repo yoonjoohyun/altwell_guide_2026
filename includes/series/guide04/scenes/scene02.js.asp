@@ -112,7 +112,7 @@ async function runGuide04Scene02(tl, A, ctx){
     if(await X(T.monthLit[i])) return;
     A.monthCards[i].classList.add('is-lit');
     await K.fly(A.monthCards[i], A.tagB.tagNode, A.stage, { text: '10P' });
-    K.tagSet(A.tagB, 10 * (i + 1), true);
+    K.tagSet(A.tagB, '매월 10', true);
   }
   if(await X(T.cont)) return;
   await K.open(A.contSlot, sch);

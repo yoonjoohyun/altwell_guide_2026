@@ -50,6 +50,7 @@ function setupGuide04Scene02(canvas){
   /* 월 반복 단계 */
   var bphase = K.el('div', 'g04-phase g04-s02-bphase is-hidden');
   var tagB = K.tag(0);
+  K.tagSet(tagB, '매월 10', false);
   var contBadge = K.el('div', 'g04-paneltitle', '지속형 보너스');
   contBadge.setAttribute('aria-label', '지속형 보너스');
   var contSlot = K.grow(contBadge);

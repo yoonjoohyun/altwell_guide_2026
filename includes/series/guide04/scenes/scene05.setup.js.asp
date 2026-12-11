@@ -18,7 +18,10 @@ function setupGuide04Scene05(canvas){
   var checkMark = K.mark(self.fig, 'check');
   var tag = K.tag(0);
   var tagSlot = K.under(self, K.grow(tag));
-  var cashBox = K.el('div', 'g04-cashbox', '1P = 최대 10,000원');
+  var cashBox = K.el('div', 'g04-cashbox');
+  cashBox.appendChild(K.el('div', 'g04-cashbox-line', '1P = 최대 10,000원'));
+  cashBox.appendChild(K.el('div', 'g04-cashbox-em', '매월 발생'));
+  cashBox.setAttribute('aria-label', '1P = 최대 10,000원, 매월 발생');
   var cashSlot = K.grow(cashBox);
 
   /* ② 추천 회원 A(오토십 · 매월 1P) / B(스타트팩 · 최초 1회 5P) */
