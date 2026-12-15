@@ -49,7 +49,7 @@ var Guide05Scene04Config = {
     gc: 39000,
     gcSelf: 41800,
     sumGc: 49500,
-    sum: 46000
+    sum: 48000
   },
 
   layout: { anchorZone: 'd4' }

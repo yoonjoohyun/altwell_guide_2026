@@ -40,7 +40,7 @@ function setupGuide04Scene06(canvas){
     zoneWrap: false,
     hidden: true,
     titleOpen: false,
-    simulatorHref: (window.GUIDE_ROOT || '') + '/sim.asp'
+    simulatorHref: (window.GUIDE_ROOT || '') + '/guide04_simulator.asp'
   });
   stack.appendChild(inner);
   canvas.appendChild(stack);

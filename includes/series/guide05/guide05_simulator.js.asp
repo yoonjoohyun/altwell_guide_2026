@@ -45,7 +45,7 @@ function guide05SimPayout(root){
     }
     if(G05SIM_ORDER[node.rank] >= G05SIM_ORDER[root.rank]){
       node.excl = true;
-      node.reason = '본인과 동급·추월 지위 조직은 제외되어 0P입니다.';
+      node.reason = '김영희와 동급·추월 지위 조직은 제외되어 0P입니다.';
     }else if(cut){
       node.excl = true;
       node.reason = '동급·추월 조직의 하위는 제외되어 0P입니다.';
@@ -54,8 +54,8 @@ function guide05SimPayout(root){
     }else{
       gain = Math.max(0, Math.min(5, rate) - mid);
       if(mid > 0) node.reason = '중간 지위가 먼저 ' + mid + 'P를 가져가 ' + gain + 'P만 남습니다.';
-      else if(peer) node.reason = '동급 이상의 하위에서는 중간 지위의 몫이 발생하지 않아 ' + gain + 'P가 본인에게 옵니다.';
-      else node.reason = 'Base 사업자 1명당 ' + gain + 'P가 본인에게 들어옵니다.';
+      else if(peer) node.reason = '동급 이상의 하위에서는 중간 지위의 몫이 발생하지 않아 ' + gain + 'P가 김영희에게 옵니다.';
+      else node.reason = 'Base 사업자 1명당 ' + gain + 'P가 김영희에게 들어옵니다.';
     }
     node.gain = gain;
     total += gain;
@@ -90,6 +90,21 @@ function guide05SimNormalTree(){
       guide05SimN('SP', true, [guide05SimN('P', true), guide05SimN('P', false)])
     ]),
     guide05SimN('FC', true, [
+      guide05SimN('P', false, [guide05SimN('P', true)]),
+      guide05SimN('GC', true, [guide05SimN('P', true)])
+    ])
+  ]);
+}
+
+/* 어려움: 본인 GC — 보통과 같은 구조에서 좌측 1대 SP→FC, 우측 1대 FC→DC(Base 미유지).
+   우측 DC는 본인(GC)보다 높은 추월 지위라 조직 전체 0P, 좌측은 FC 4P가 먼저 빠지고 남은 몫만 → 5 + 1 + 1 + 1 = 8P */
+function guide05SimHardTree(){
+  return guide05SimN('GC', true, [
+    guide05SimN('FC', true, [
+      guide05SimN('P', true),
+      guide05SimN('SP', true, [guide05SimN('P', true), guide05SimN('P', false)])
+    ]),
+    guide05SimN('DC', false, [
       guide05SimN('P', false, [guide05SimN('P', true)]),
       guide05SimN('GC', true, [guide05SimN('P', true)])
     ])
@@ -161,13 +176,14 @@ function setupGuide05SimBuild(canvas, step, handlers){
   function makeNode(node){
     var kind = node.depth === 0 ? 'self' : (node.base ? 'partner' : 'plain');
     var lock = !!step.lockExcluded && node.excl;
-    var mem = K.member({ id: 'g05sim-n' + node.id, label: node.depth === 0 ? '본인' : node.depth + '대', kind: kind, size: 'sm' });
+    var mem = K.member({ id: 'g05sim-n' + node.id, label: node.depth === 0 ? '김영희' : node.depth + '대', kind: kind, size: 'sm' });
     var el = K.el('div', 'g05sim-node' + (lock ? ' is-lock' : '') + (node.depth === 0 ? ' is-self' : ''));
     var pick = null;
     if(!node.base) hasBlue = true;
     if(node.base) G05.baseCap(mem, true, false);
     mem.fig.appendChild(guide05SimMedal(node.rank));
     el.appendChild(mem.wrap);
+    if(node.depth === 0) mem.fig.appendChild(guide05SimWho());
     el.style.left = (node.x - 42) + 'px';
     el.style.top = (node.depth * ROW) + 'px';
     node.el = el;
@@ -213,10 +229,10 @@ function setupGuide05SimBuild(canvas, step, handlers){
   root.mem.fig.appendChild(tagWrap);
 
   legend.innerHTML =
-    '<span class="g05sim-lg"><span class="g05sim-lgdot is-self"></span>본인</span>' +
+    '<span class="g05sim-lg"><span class="g05sim-lgdot is-self"></span>김영희</span>' +
     '<span class="g05sim-lg"><span class="g05sim-lgdot is-base"></span>Base 사업자</span>' +
     (hasBlue ? '<span class="g05sim-lg"><span class="g05sim-lgdot is-blue"></span>Base 미유지 회원</span>' : '') +
-    '<span class="g05sim-lg g05sim-lgrank">' + ['JP', 'P', 'SP', 'FC', 'GC'].map(function(r){ return '<span class="g05sim-medal is-lg"><span class="lev_' + r.toLowerCase() + '">' + r + '</span></span>'; }).join('') + '지위</span>';
+    '<span class="g05sim-lg g05sim-lgrank">' + (step.legendRanks || ['JP', 'P', 'SP', 'FC', 'GC']).map(function(r){ return '<span class="g05sim-medal is-lg"><span class="lev_' + r.toLowerCase() + '">' + r + '</span></span>'; }).join('') + '지위</span>';
 
   board.appendChild(goal);
   board.appendChild(tree);
@@ -252,6 +268,66 @@ function setupGuide05SimBuild(canvas, step, handlers){
   });
 
   return { simBuild: true, stage: m.stage, board: board, goal: goal, tree: tree, root: root, nodes: nodes, tag: tagWrap };
+}
+
+/* 포인트를 계산하는 대상: 멤버 에셋 좌측 상단에서 대각선으로 가리키는 굵은 화살표 */
+function guide05SimWho(){
+  var K = G04Kit;
+  var who = K.el('div', 'g04sim-who');
+  who.innerHTML = '<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="g04sim-ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#118839"/><stop offset="0.5" stop-color="#09794D"/><stop offset="1" stop-color="#107474"/></linearGradient></defs><g transform="rotate(45 32 32)"><polygon points="62,32 5,9 21,32 5,55" fill="url(#g04sim-ag)"/></g></svg>';
+  who.setAttribute('aria-label', '김영희의 포인트를 계산합니다');
+  return who;
+}
+
+/* 글자 없는 코인 하나가 천천히 회전하며 김영희에게 들어가는 연출 */
+function guide05SimCoins(A, id, val){
+  var K = G04Kit;
+  var from = null;
+  var root = A.nodes[0];
+  var board = A.board;
+  var br;
+  var r;
+  var fr;
+  var tr;
+  var sx;
+  var sy;
+  var ex;
+  var ey;
+  var count;
+  var i;
+  A.nodes.forEach(function(n){ if(n.id === id) from = n; });
+  if(!from || !root || from === root || !(val > 0) || !from.mem || !root.mem) return;
+  if(!board.animate) return;
+  br = board.getBoundingClientRect();
+  r = board.offsetWidth ? br.width / board.offsetWidth : 1;
+  if(!(r > 0)) r = 1;
+  fr = from.mem.icon.getBoundingClientRect();
+  tr = root.mem.icon.getBoundingClientRect();
+  sx = (fr.left + fr.width / 2 - br.left) / r - 13;
+  sy = (fr.top + fr.height / 2 - br.top) / r - 13;
+  ex = (tr.left + tr.width / 2 - br.left) / r - 13;
+  ey = (tr.top + tr.height * 0.45 - br.top) / r - 13;
+  count = 1;
+  for(i = 0; i < count; i++){
+    (function(n){
+      var coin = K.el('div', 'g05sim-coin'); coin.textContent = 'P';
+      var mx = (sx + ex) / 2;
+      var my = (sy + ey) / 2 - 18;
+      board.appendChild(coin);
+      coin.animate([
+        { transform: 'perspective(260px) translate(' + sx + 'px,' + sy + 'px) rotateY(0deg) scale(.7)', opacity: 0 },
+        { transform: 'perspective(260px) translate(' + (sx + (mx - sx) * 0.3) + 'px,' + (sy + (my - sy) * 0.4) + 'px) rotateY(180deg) scale(1)', opacity: 1, offset: 0.2 },
+        { transform: 'perspective(260px) translate(' + mx + 'px,' + my + 'px) rotateY(360deg) scale(1)', opacity: 1, offset: 0.55 },
+        { transform: 'perspective(260px) translate(' + ex + 'px,' + ey + 'px) rotateY(720deg) scale(.7)', opacity: 0.1 }
+      ], { duration: 1800, delay: 0, easing: 'ease-in-out', fill: 'both' }).onfinish = function(){
+        if(coin.parentNode) coin.parentNode.removeChild(coin);
+        if(n === count - 1){
+          root.mem.icon.classList.add('g04-pulse');
+          window.setTimeout(function(){ root.mem.icon.classList.remove('g04-pulse'); }, 700);
+        }
+      };
+    })(i);
+  }
 }
 
 /* 선택 가이드: 선택지 패널 바깥 상단에 ▼ Click! 표시 (정답 힌트는 주지 않는다) */
@@ -363,17 +439,25 @@ var Guide05Simulator = (function(){
     },
     {
       mode: 'build', title: '매칭보너스 계산하기 (하)', lockExcluded: true,
-      prompt: '조직도를 보고 각 멤버별로 본인에게 발생하는 매칭포인트를 선택하여 계산해보세요.',
+      prompt: '조직도를 보고 각 멤버별로 김영희(SP)에게 발생되는 매칭포인트를 선택하여 계산해보세요.',
       rateLines: ['SP는 하위 Base사업자 1명당 3P', '동급&추월 조직은 포인트 X'],
       build: guide05SimEasyTree,
-      success: '활성 멤버 6명 × 3P = 18P입니다. 본인과 동급(SP)·추월(FC) 조직은 0P로 제외됩니다.'
+      success: '활성 멤버 6명 × 3P = 18P입니다. 김영희와 동급(SP)·추월(FC) 조직은 0P로 제외됩니다.'
     },
     {
-      mode: 'build', title: '매칭보너스 계산하기 (상)', lockExcluded: false,
-      prompt: '조직도를 보고 각 멤버별로 본인에게 발생하는 매칭포인트를 선택하여 계산해보세요.',
+      mode: 'build', title: '매칭보너스 계산하기 (중)', lockExcluded: false,
+      prompt: '조직도를 보고 각 멤버별로 김영희(GC)에게 발생되는 매칭포인트를 선택하여 계산해보세요.',
       rateLines: ['SP : 3P', 'FC : 4P', 'GC↑~ : 5P', '남은 몫은 상위로', '동급&추월 조직은 포인트 X'],
       build: guide05SimNormalTree,
-      success: '합계 20P입니다. 중간 SP·FC는 자기보다 낮은 지위에서만 몫을 가져가고, 동급 SP 아래는 5P가 그대로 본인에게 옵니다. 본인과 동급인 GC의 조직은 0P입니다.'
+      success: '합계 20P입니다. 중간 SP·FC는 자기보다 낮은 지위에서만 몫을 가져가고, 동급 SP 아래는 5P가 그대로 김영희에게 옵니다. 김영희와 동급인 GC의 조직은 0P입니다.'
+    },
+    {
+      mode: 'build', title: '매칭보너스 계산하기 (상)', lockExcluded: false, voicePart: 'sim06',
+      prompt: '조직도를 보고 각 멤버별로 김영희(GC)에게 발생되는 매칭포인트를 선택하여 계산해보세요.',
+      rateLines: ['SP : 3P', 'FC : 4P', 'GC↑~ : 5P', '남은 몫은 상위로', '동급&추월 조직은 포인트 X'],
+      legendRanks: ['JP', 'P', 'SP', 'FC', 'GC', 'DC'],
+      build: guide05SimHardTree,
+      success: '합계 8P입니다. 김영희보다 높은 DC(Base 미유지)의 조직은 추월 조직이라 전부 0P이고, 동급 GC 조직도 0P입니다. 좌측은 FC가 4P를 먼저 가져가 1대 FC는 5P, 그 아래 Base 사업자는 1P씩 남습니다.'
     }
   ];
 
@@ -484,6 +568,7 @@ var Guide05Simulator = (function(){
     board.bad[id] = false;
     applyBuild();
     if(currentAssets && currentAssets.guide) currentAssets.guide.touch(id);
+    if(currentAssets) guide05SimCoins(currentAssets, id, val);
   }
 
   function needNodes(){
@@ -615,6 +700,10 @@ var Guide05Simulator = (function(){
 
   function renderChoices(step){
     var host = document.getElementById('sim-choices');
+    var order;
+    var n;
+    var j;
+    var t;
     var i;
     var btn;
     var key;
@@ -622,14 +711,22 @@ var Guide05Simulator = (function(){
     if(!host) return;
     host.innerHTML = '';
     hideNext();
-    for(i = 0; i < step.choices.length; i++){
+    /* 보기 순서를 무작위로 섞는다(정답 판정은 원래 인덱스 data-index 기준이라 그대로) */
+    order = [];
+    for(i = 0; i < step.choices.length; i++) order.push(i);
+    for(i = order.length - 1; i > 0; i--){
+      j = Math.floor(Math.random() * (i + 1));
+      t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    for(n = 0; n < order.length; n++){
+      i = order[n];
       btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'sim-choice-btn';
       btn.setAttribute('data-index', String(i));
       key = document.createElement('span');
       key.className = 'sim-choice-key';
-      key.textContent = KEYS[i] || String(i + 1);
+      key.textContent = KEYS[n] || String(n + 1);
       text = document.createElement('span');
       text.className = 'sim-choice-text';
       text.textContent = step.choices[i];
@@ -756,7 +853,7 @@ var Guide05Simulator = (function(){
     syncQuizCompact();
     setChrome(index, false);
     if(label) label.textContent = '매칭보너스 알아보기';
-    if(typeof SimVoice !== 'undefined') SimVoice.playStep('guide05', index);
+    if(typeof SimVoice !== 'undefined') SimVoice.playStep('guide05', index, STEPS[index].voicePart);
   }
 
   function reopen(stepIndex){

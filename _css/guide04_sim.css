@@ -112,3 +112,28 @@
 }
 @keyframes g04sim-bob{0%,100%{translate:0 -3px}50%{translate:0 2px}}
 @media(prefers-reduced-motion:reduce){.g04sim-click-arrow{animation:none}}
+
+/* 시뮬레이션 지위 에셋 — 배경색과 글자색 대비 강화 (D · P · JP) */
+.lev_d{color:#6B3F00;text-shadow:none}
+.lev_p{color:#3A1200;text-shadow:none}
+.lev_jp{color:#4A2E00;text-shadow:none}
+
+/* 계산 대상 표시 — '김영희' 멤버 에셋 안 노란 글씨 + 좌측 상단 대각선 굵은 블루 화살표 */
+#g04sim-self .member_face_label,
+.g05sim-node.is-self .member_face_label{
+  color:#FFE14A;top:67%;width:96%;max-width:none;font-size:15px;font-weight:900;letter-spacing:-.03em;
+  line-height:1;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.45)
+}
+.g04sim-who{position:absolute;z-index:6;width:43px;height:43px;pointer-events:none;
+  filter:drop-shadow(0 3px 4px rgba(5,80,50,.35));animation:g04sim-nudge 1.1s ease-in-out infinite}
+@keyframes g04sim-nudge{0%,100%{translate:0 0}50%{translate:6px 6px}}
+@media(prefers-reduced-motion:reduce){.g04sim-who{animation:none}}
+.g04sim-card.is-self .g04-fig > .g04sim-who{width:34px;height:34px;left:-28px;top:-7px;filter:drop-shadow(0 3px 4px rgba(16,52,172,.35))}
+.g05sim-node.is-self .g04-fig > .g04sim-who{left:-37px;top:-29px}
+/* 가이드04 — 김영희 글자색 */
+#g04sim-self .member_face_label{color:#0B2A91;text-shadow:0 1px 2px rgba(255,255,255,.6)}
+#g04sim-self.member_base_self .member_face_label{color:#FFE14A;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+/* 김영희 라벨이 Base 뱃지에 가려지지 않도록 뱃지를 좌측으로 이동 */
+.g04sim-card.is-self .g04-dock{left:4%}
+/* 가이드05 — 김영희 라벨을 살짝 아래로 */
+.g04-canvas .g05sim-node.is-self .member_icon .member_face_label{top:calc(67% + 3px)}

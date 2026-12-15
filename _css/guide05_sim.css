@@ -61,7 +61,7 @@
 .g05sim-tag b{font-size:36px;font-weight:900}
 .g05sim-note{
   position:absolute;left:24px;top:16px;z-index:2;text-align:left;
-  font-size:15px;font-weight:800;line-height:1.5;color:#26324d
+  font-size:20px;font-weight:800;line-height:1.5;color:#26324d
 }
 .g05sim-board > .g05sim-note.is-met{color:#065f46}
 /* 범례 */
@@ -71,3 +71,13 @@
 .g05sim-lgdot.is-self{background:#006650}
 .g05sim-lgdot.is-base{background:#4fbf7a}
 .g05sim-lgdot.is-blue{background:#4a8df0}
+
+/* 포인트 코인 — 글자 없이 동전 모양만 (선택한 멤버 → 김영희) */
+.g05sim-coin{
+  position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;z-index:40;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#ffec85,#f5c81c 55%,#d9a000);
+  box-shadow:inset 0 0 0 3px #d6a315,inset 0 0 0 6px rgba(255,230,120,.5),0 3px 6px rgba(0,0,0,.3);
+  display:flex;align-items:center;justify-content:center;
+  font:900 15px/1 Arial,sans-serif;color:#d6a315;
+  will-change:transform,opacity
+}

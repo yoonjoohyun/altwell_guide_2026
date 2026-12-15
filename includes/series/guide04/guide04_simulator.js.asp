@@ -60,6 +60,15 @@ function guide04SimInfo(K, info){
 /* 문제풀이 화면(왼쪽 모션 영역). 멤버마다 우측에 박스를 둔다.
    kind 'coin' : 관계도를 보고 본인의 Base 자격과 받을 포인트 코인을 고른다.
    kind 'toggle': 멤버 박스에서 조건을 직접 선택해 목표 포인트를 만든다. */
+/* 포인트를 계산하는 대상: 멤버 에셋 좌측 상단에서 대각선으로 가리키는 굵은 화살표 */
+function guide04SimWho(){
+  var K = G04Kit;
+  var who = K.el('div', 'g04sim-who');
+  who.innerHTML = '<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="g04sim-ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c51ca"/><stop offset="0.5" stop-color="#1034AC"/><stop offset="1" stop-color="#462db3"/></linearGradient></defs><g transform="rotate(45 32 32)"><polygon points="62,32 5,9 21,32 5,55" fill="url(#g04sim-ag)"/></g></svg>';
+  who.setAttribute('aria-label', '김영희의 포인트를 계산합니다');
+  return who;
+}
+
 function setupGuide04SimBuild(canvas, step, handlers){
   var K = G04Kit;
   var m = K.mountStack(canvas, 'd4');
@@ -70,7 +79,7 @@ function setupGuide04SimBuild(canvas, step, handlers){
   var selfRow = K.el('div', 'g04sim-row');
   var memRow = K.el('div', 'g04sim-row');
   var goal = K.el('div', 'g04sim-goal');
-  var self = K.member({ id: 'g04sim-self', label: '본인', cap: '본인', kind: 'plain' });
+  var self = K.member({ id: 'g04sim-self', label: '김영희', cap: '', kind: 'plain' });
   var tag = K.tag(0);
   var tagSlot = K.under(self, K.grow(tag));
   var baseDock = K.dock(self.fig, 'g04sim-base', 'base_business_icon', true);
@@ -85,7 +94,7 @@ function setupGuide04SimBuild(canvas, step, handlers){
     var box = K.el('div', 'g04sim-box');
     var gain = K.el('div', 'g04sim-gain', '');
     var btns = {};
-    box.appendChild(K.el('div', 'g04sim-name', name));
+    if(who !== 'self') box.appendChild(K.el('div', 'g04sim-name', name));
     fields.forEach(function(key){
       var def = G04SIM_FIELDS[key];
       var field = K.el('div', 'g04sim-field');
@@ -111,6 +120,7 @@ function setupGuide04SimBuild(canvas, step, handlers){
 
   guide04SimOpen(tagSlot);
   selfCard.appendChild(self.wrap);
+  self.fig.appendChild(guide04SimWho());
   selfCard.appendChild(selfBox.box);
   if(step.selfNote){
     selfBox.box.appendChild(K.el('div', 'g04sim-note', step.selfNote));
@@ -145,7 +155,7 @@ function setupGuide04SimBuild(canvas, step, handlers){
 
   if(step.kind === 'coin'){
     tray = K.el('div', 'g04sim-tray');
-    tray.appendChild(K.el('div', 'g04sim-tray-label', '본인에게 들어올 이번 달 추천포인트를 선택하세요'));
+    tray.appendChild(K.el('div', 'g04sim-tray-label', '김영희에게 발생되는 이번 달 추천포인트를 선택하세요'));
     var row = K.el('div', 'g04sim-coinrow');
     step.coins.forEach(function(v){
       var c = K.el('button', 'g04sim-coin');
@@ -327,7 +337,7 @@ var Guide04Simulator = (function(){
     },
     {
       mode: 'build', kind: 'coin', title: '오토십 추천포인트 계산하기',
-      prompt: '추천 회원 A, B, C가 오토십을 각각 1개, 3개, 5개 구독 중입니다. 본인의 Base 사업자 자격과 이번 달 받을 추천포인트 코인을 선택하세요.',
+      prompt: '추천 회원 A, B, C가 오토십을 각각 1개, 3개, 5개 구독 중입니다. 김영희의 Base 사업자 자격과 이번 달 김영희에게 발생되는 추천포인트 코인을 선택하세요.',
       answer: 3, coins: [1, 3, 9],
       selfFields: ['base'],
       members: [
@@ -344,7 +354,7 @@ var Guide04Simulator = (function(){
     },
     {
       mode: 'build', kind: 'coin', title: '스타트팩 추천포인트 계산하기',
-      prompt: '추천 회원 A는 누벨마리, B는 시그니처, C는 두 종류를 모두 등록 후 3개월 내에 구매했습니다. 본인의 Base 사업자 자격과 이번 달 받을 추천포인트 코인을 선택하세요.',
+      prompt: '추천 회원 A는 누벨마리, B는 시그니처, C는 두 종류를 모두 등록 후 3개월 내에 구매했습니다. 김영희의 Base 사업자 자격과 이번 달 김영희에게 발생되는 추천포인트 코인을 선택하세요.',
       answer: 15, coins: [10, 15, 20],
       selfFields: ['base'],
       members: [
@@ -361,7 +371,7 @@ var Guide04Simulator = (function(){
     },
     {
       mode: 'build', kind: 'toggle', title: '추천포인트 종합 문제',
-      prompt: '추천보너스를 받기 위한 본인 조건과 추천 회원의 조건을 선택하여 본인이 받는 추천보너스가 도합 7포인트가 되게 설정해보세요. ',
+      prompt: '추천보너스를 받기 위한 김영희의 조건과 추천 회원의 조건을 선택하여 김영희에게 발생되는 추천보너스가 도합 7포인트가 되게 설정해보세요.',
       goal: 7,
       selfFields: ['base'],
       members: [
@@ -466,7 +476,7 @@ var Guide04Simulator = (function(){
         A.tag.numNode.textContent = st.coin == null ? '?' : String(st.coin);
         A.tag.value = st.coin == null ? 0 : st.coin;
       }
-      A.goal.innerHTML = '본인의 이번 달 추천포인트는?';
+      A.goal.innerHTML = '김영희의 이번 달 추천포인트는?';
       A.goal.classList.toggle('is-met', isSolved);
       Guide04SimLayout.schedule();
       return;
@@ -523,12 +533,12 @@ var Guide04Simulator = (function(){
   function failText(step, st){
     var pts;
     if(step.kind === 'coin'){
-      if(!st.self.base) return '본인이 Base 사업자 자격을 유지해야 추천포인트를 받을 수 있습니다.';
+      if(!st.self.base) return '김영희가 Base 사업자 자격을 유지해야 추천포인트가 발생합니다.';
       if(st.coin == null) return '이번 달 받을 추천포인트 코인을 선택해 주세요.';
       return step.failCoin[st.coin] || '다시 한번 계산해 보세요.';
     }
     pts = guide04SimPoints(st);
-    if(!st.self.base) return '본인이 Base 사업자 자격을 유지해야 추천포인트를 받을 수 있습니다.';
+    if(!st.self.base) return '김영희가 Base 사업자 자격을 유지해야 추천포인트가 발생합니다.';
     if(pts < step.goal) return '목표보다 적습니다. 오토십 구독(1명당 1P)과 스타트팩 구매(1명당 5P)를 다시 확인해 보세요.';
     return '목표보다 많습니다. 추천 회원의 선택을 다시 확인해 보세요.';
   }
@@ -641,6 +651,10 @@ var Guide04Simulator = (function(){
 
   function renderChoices(step){
     var host = document.getElementById('sim-choices');
+    var order;
+    var n;
+    var j;
+    var t;
     var i;
     var btn;
     var key;
@@ -648,14 +662,22 @@ var Guide04Simulator = (function(){
     if(!host) return;
     host.innerHTML = '';
     hideNext();
-    for(i = 0; i < step.choices.length; i++){
+    /* 보기 순서를 무작위로 섞는다(정답 판정은 원래 인덱스 data-index 기준이라 그대로) */
+    order = [];
+    for(i = 0; i < step.choices.length; i++) order.push(i);
+    for(i = order.length - 1; i > 0; i--){
+      j = Math.floor(Math.random() * (i + 1));
+      t = order[i]; order[i] = order[j]; order[j] = t;
+    }
+    for(n = 0; n < order.length; n++){
+      i = order[n];
       btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'sim-choice-btn';
       btn.setAttribute('data-index', String(i));
       key = document.createElement('span');
       key.className = 'sim-choice-key';
-      key.textContent = KEYS[i] || String(i + 1);
+      key.textContent = KEYS[n] || String(n + 1);
       text = document.createElement('span');
       text.className = 'sim-choice-text';
       text.textContent = step.choices[i];

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/main.css"/>
 <link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/icon_style.css?v=20261120s02"/>
 <link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/guide04.css?v=20261120s02"/>
-<link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/guide04_sim.css?v=20261127sim1"/>
+<link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/guide04_sim.css?v=20261215who1"/>
 <link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/guide_close.css?v=20261024simclose"/>
 <style>
 <!--#include file="includes/styles.asp"-->
