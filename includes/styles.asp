@@ -428,7 +428,7 @@
   border-radius:50%;flex-shrink:0;
 }
 .support-bonus .bonus-indicator{background:#EE3338}
-.recommend-bonus .bonus-indicator{background:#10b981}
+.recommend-bonus .bonus-indicator{background:#19c25a}
 .bonus-label{
   font-size:clamp(13px,1.5vw,19px);font-weight:600;color:#1e3a5f;
 }
@@ -436,7 +436,7 @@
   font-size:clamp(14px,1.6vw,21px);font-weight:900;
 }
 .support-bonus .bonus-value{color:#EE3338}
-.recommend-bonus .bonus-value{color:#10b981}
+.recommend-bonus .bonus-value{color:#19c25a}
 
 /* ── 텍스트 표시 패널 (뷰포트 나머지 영역) ── */
 #lo-panel{
@@ -566,11 +566,11 @@
   width:10px;height:10px;border-radius:50%;flex-shrink:0;
 }
 .support-bonus .bonus-dot{background:var(--red)}
-.recommend-bonus .bonus-dot{background:#10b981}
+.recommend-bonus .bonus-dot{background:#19c25a}
 .bonus-label{font-size:clamp(11px,1.3vw,15px);font-weight:600;color:#1e3a5f}
 .bonus-value{font-size:clamp(11px,1.3vw,15px);font-weight:900}
 .support-bonus .bonus-value{color:var(--red)}
-.recommend-bonus .bonus-value{color:#10b981}
+.recommend-bonus .bonus-value{color:#19c25a}
 
 /* ── §3-8 SEP Badge (metric-badge) ── */
 .metric-badge{
@@ -1300,8 +1300,8 @@
   padding:clamp(5px,.7%,8px) clamp(10px,1.2%,16px);
   border-radius:7px;
   background:rgba(255,255,255,.9);
-  border:1.5px solid rgba(16,185,129,.28);
-  box-shadow:0 1px 6px rgba(16,185,129,.1);
+  border:1.5px solid rgba(25,194,90,.28);
+  box-shadow:0 1px 6px rgba(25,194,90,.1);
   white-space:nowrap;
 }
 #motion-canvas #lo-connectors.scene06-connectors line{
@@ -1737,7 +1737,7 @@ body.page-layout #layout-ov{display:flex}
   border-radius:99px;position:relative;overflow:hidden;
 }
 #sim-progress-fill{
-  height:100%;background:#10b981;border-radius:99px;
+  height:100%;background:#19c25a;border-radius:99px;
   width:0;transition:width .35s var(--ease-smooth);
 }
 #sim-cr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1818,8 +1818,8 @@ body.page-layout #layout-ov{display:flex}
   animation:sim-shake .35s ease;
 }
 .sim-choice-btn.is-correct-choice{
-  border-color:#10b981;
-  background:rgba(16,185,129,.08);
+  border-color:#19c25a;
+  background:rgba(25,194,90,.08);
 }
 .sim-choice-btn.is-locked:not(.is-correct-choice){opacity:.55}
 .sim-choice-key{
@@ -1847,8 +1847,8 @@ body.page-layout #layout-ov{display:flex}
   overflow-wrap:break-word;
 }
 .sim-feedback-correct{
-  background:rgba(16,185,129,.1);
-  border:1.5px solid rgba(16,185,129,.35);
+  background:rgba(25,194,90,.1);
+  border:1.5px solid rgba(25,194,90,.35);
   color:#065f46;
 }
 .sim-feedback-incorrect{
@@ -1944,7 +1944,7 @@ body.sim-quiz-compact #lo-panel .sim-next-btn{
   overflow-wrap:break-word;
 }
 .sim-result-icon{
-  color:#10b981;font-weight:900;flex-shrink:0;
+  color:#19c25a;font-weight:900;flex-shrink:0;
 }
 .sim-result-actions{
   display:flex;flex-direction:column;gap:10px;

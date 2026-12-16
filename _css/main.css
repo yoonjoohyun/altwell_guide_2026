@@ -130,6 +130,15 @@ body.d2 .nav-logo:not(.nav-logo--img) span{color:var(--fg)}
 }
 #nav-page-title.is-empty{display:none}
 .nav-spacer{flex:1}
+.nav-mypage{
+  display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 4px;flex-shrink:0;cursor:pointer;font-family:inherit;
+  border:none;background:transparent;color:#EE3338;
+  font-size:16px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+}
+.nav-mypage::after{
+  content:'';width:7px;height:7px;border-top:2.5px solid currentColor;border-right:2.5px solid currentColor;
+  transform:rotate(45deg);margin-left:-1px;
+}
 
 /* ── Page shell ── */
 .page{

@@ -13,7 +13,7 @@
 <body class="d2 page-list">
 <%
 NavSubTitle = "가이드 영상"
-NavShowMypage = False
+NavShowMypage = True
 %>
 <!--#include file="includes/site_nav.asp"-->
 <div class="list-page" id="guide-page">

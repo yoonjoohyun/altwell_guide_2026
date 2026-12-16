@@ -7,13 +7,13 @@
 <title>시뮬레이터 - ALTWELL SMART GUIDE</title>
 <!--#include file="includes/fonts.asp"-->
 <!--#include file="includes/main_css.asp"-->
-<link rel="stylesheet" href="_css/sim.css?v=20261024cardfoot"/>
+<link rel="stylesheet" href="_css/sim.css?v=20261216ok1"/>
 <link rel="stylesheet" href="_css/page_loading.css?v=20261023load7"/>
 </head>
 <body class="d2 page-list">
 <%
 NavSubTitle = "실습 콘텐츠"
-NavShowMypage = False
+NavShowMypage = True
 %>
 <!--#include file="includes/site_nav.asp"-->
 <div class="list-page" id="sim-page">

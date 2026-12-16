@@ -25,7 +25,7 @@
   padding:8px 12px;font-size:15px
 }
 .sim-toggle.is-on,.sim-total-btn.is-on{
-  border-color:#10b981;background:rgba(16,185,129,.12);color:#065f46
+  border-color:#19c25a;background:rgba(25,194,90,.12);color:#065f46
 }
 .sim-toggle:disabled,.sim-total-btn:disabled,.sim-verdict-btn:disabled,.sim-judge:disabled{cursor:default}
 .sim-total{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -36,8 +36,8 @@
   border:none;background:#1e5ab4;color:#fff;padding:10px 8px;font-size:24px
 }
 .sim-verdict-btn.is-miss{background:#fff;color:#991b1b;border:1.5px solid rgba(238,51,56,.45)}
-.sim-verdict-btn.is-correct-choice{background:#10b981}
-.sim-judge.is-met{background:#10b981;color:#fff}
+.sim-verdict-btn.is-correct-choice{background:#19c25a}
+.sim-judge.is-met{background:#19c25a;color:#fff}
 .sim-verdict-btn.is-miss.is-correct-choice{border:none;color:#fff}
 .sim-verdict-btn.is-wrong{animation:sim-shake .35s ease}
 </style>

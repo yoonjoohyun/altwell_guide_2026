@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/icon_style.css?v=20261120s02"/>
 <link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/guide04.css?v=20261120s02"/>
 <link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/guide05.css?v=20261124s01"/>
-<link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/guide04_sim.css?v=20261215who1"/>
+<link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/guide04_sim.css?v=20261216ok1"/>
 <link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/guide05_sim.css?v=20261215coin5"/>
 <link rel="stylesheet" href="<%=GuideAppRoot()%>/_css/guide_close.css?v=20261024simclose"/>
 <style>
@@ -22,7 +22,7 @@
   border:none;border-radius:8px;font-weight:700;background:#1e5ab4;color:#fff;
   padding:10px 8px;font-size:24px
 }
-.sim-judge.is-met{background:#10b981}
+.sim-judge.is-met{background:#19c25a}
 .sim-judge:disabled{cursor:default}
 </style>
 </head>

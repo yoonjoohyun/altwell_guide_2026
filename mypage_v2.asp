@@ -7,7 +7,7 @@
 <title>마이페이지 - ALTWELL SMART GUIDE</title>
 <!--#include file="includes/fonts.asp"-->
 <!--#include file="includes/main_css.asp"-->
-<link rel="stylesheet" href="_css/mypage_v2.css?v=20261202v2a"/>
+<link rel="stylesheet" href="_css/mypage_v2.css?v=20261216ok1"/>
 </head>
 <body class="d2 page-list mp2-page">
 <%
@@ -18,6 +18,7 @@ NavShowMypage = False
 <div class="list-page" id="mypage">
   <div class="list-wrap">
     <div class="lp-head">
+      <div class="mp2-eyebrow">MY LEARNING</div>
       <div class="lp-title">마이페이지</div>
       <div class="lp-desc">가이드 영상과 실습 콘텐츠의 학습 현황을 한눈에 확인하고, 이어서 학습해 보세요.</div>
     </div>
@@ -44,17 +45,11 @@ NavShowMypage = False
           </div>
         </div>
       </div>
-      <a class="mp2-resume" id="mp2-resume" href="#">
-        <span class="mp2-resume-kicker">이어서 학습하기</span>
-        <span class="mp2-resume-lesson" id="mp2-resume-lesson"></span>
-        <span class="mp2-resume-scene" id="mp2-resume-scene"></span>
-        <span class="mp2-resume-go">바로 이어서 보기<i aria-hidden="true"></i></span>
-      </a>
     </section>
 
-    <nav class="lp-section-tabs mp2-tabs" role="tablist" aria-label="콘텐츠 구분">
-      <button type="button" class="lp-st on" role="tab" aria-selected="true" data-cat="guide">가이드 영상<span class="mp2-tab-count" id="mp2-tc-guide"></span></button>
-      <button type="button" class="lp-st" role="tab" aria-selected="false" data-cat="sim">실습 콘텐츠<span class="mp2-tab-count" id="mp2-tc-sim"></span></button>
+    <nav class="lp-section-tabs mp2-tabs" data-cat="guide" role="tablist" aria-label="콘텐츠 구분">
+      <button type="button" class="lp-st on" role="tab" aria-selected="true" data-cat="guide">가이드 영상</button>
+      <button type="button" class="lp-st" role="tab" aria-selected="false" data-cat="sim">실습 콘텐츠</button>
     </nav>
 
     <div class="lp-panel">
@@ -65,11 +60,6 @@ NavShowMypage = False
             <button type="button" class="mp2-fl" data-filter="ing">학습 중</button>
             <button type="button" class="mp2-fl" data-filter="done">완료</button>
             <button type="button" class="mp2-fl" data-filter="todo">시작 전</button>
-          </div>
-          <div class="mp2-legend" aria-hidden="true">
-            <span><i class="lg-done"></i>완료</span>
-            <span><i class="lg-next"></i>다음 학습</span>
-            <span><i class="lg-todo"></i>미완료</span>
           </div>
         </div>
         <div id="mp2-list"></div>
@@ -127,7 +117,7 @@ NavShowMypage = False
         scenes: mk(['추천보너스 조건', '오토십 추천보너스', '스타트팩 추천보너스', '추천관계와 포인트 산정 기준', '오토십 추천포인트 계산하기', '스타트팩 추천포인트 계산하기', '추천포인트 종합 문제'], 0) },
       { no: '05', tone: T.e, title: '매칭보너스 알아보기', href: 'guide05_simulator.asp',
         unit: '스텝', doneLabel: '복습 완료', cta: ['시작하기', '이어서 풀기', '다시 풀기'],
-        scenes: mk(['매칭보너스 수혜 조건', '지위별 매칭보너스', '산정에서 제외되는 조건', '남은 포인트는 상위로', '매칭보너스 계산하기 (하)', '매칭보너스 계산하기 (상)'], 0) }
+        scenes: mk(['매칭보너스 수혜 조건', '지위별 매칭보너스', '산정에서 제외되는 조건', '남은 포인트는 상위로', '매칭보너스 계산하기 (하)', '매칭보너스 계산하기 (중)', '매칭보너스 계산하기 (상)'], 0) }
     ]
   };
 
@@ -185,13 +175,6 @@ NavShowMypage = False
     var s = totals('sim');
     var all = pct(g.done + s.done, g.all + s.all);
     var ring = document.getElementById('mp2-ring');
-    var resume = document.getElementById('mp2-resume');
-    var cats = ['guide', 'sim'];
-    var found = null;
-    var c;
-    var i;
-    var lesson;
-    var idx;
 
     ring.style.setProperty('--p', all);
     document.getElementById('mp2-ring-pct').textContent = all;
@@ -199,32 +182,6 @@ NavShowMypage = False
     document.getElementById('mp2-bar-sim').style.width = pct(s.done, s.all) + '%';
     document.getElementById('mp2-num-guide').textContent = g.done + '/' + g.all;
     document.getElementById('mp2-num-sim').textContent = s.done + '/' + s.all;
-    document.getElementById('mp2-tc-guide').textContent = g.done + '/' + g.all;
-    document.getElementById('mp2-tc-sim').textContent = s.done + '/' + s.all;
-
-    /* 이어서 학습: 학습 중인 레슨 우선, 없으면 첫 미시작 레슨 */
-    for(c = 0; c < cats.length && !found; c++){
-      for(i = 0; i < DATA[cats[c]].length; i++){
-        lesson = DATA[cats[c]][i];
-        if(statusOf(lesson) === 'ing'){ found = { cat: cats[c], lesson: lesson }; break; }
-      }
-    }
-    for(c = 0; c < cats.length && !found; c++){
-      for(i = 0; i < DATA[cats[c]].length; i++){
-        lesson = DATA[cats[c]][i];
-        if(statusOf(lesson) === 'todo'){ found = { cat: cats[c], lesson: lesson }; break; }
-      }
-    }
-    if(found){
-      idx = nextIndex(found.lesson);
-      resume.hidden = false;
-      resume.href = sceneHref(found.lesson, idx);
-      document.getElementById('mp2-resume-lesson').textContent =
-        (found.cat === 'guide' ? '가이드 영상' : '실습 콘텐츠') + ' · ' + found.lesson.title;
-      document.getElementById('mp2-resume-scene').textContent = (idx + 1) + '. ' + found.lesson.scenes[idx].title;
-    }else{
-      resume.hidden = true;
-    }
   }
 
   /* ── 레슨 카드 ── */
@@ -256,13 +213,13 @@ NavShowMypage = False
 
     head.type = 'button';
     head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    info.appendChild(no);
     info.appendChild(el('span', 'mp2-name', lesson.title));
     info.appendChild(el('span', 'mp2-sub', '총 ' + total + '개 ' + lesson.unit + ' · ' + done + '개 완료'));
     fill.style.width = pct(done, total) + '%';
     bar.appendChild(fill);
     prog.appendChild(bar);
     prog.appendChild(el('span', 'mp2-num', done + '/' + total));
-    head.appendChild(no);
     head.appendChild(info);
     head.appendChild(prog);
     head.appendChild(chip);
@@ -281,8 +238,9 @@ NavShowMypage = False
       a.appendChild(mark);
       a.appendChild(name);
       if(i === next && st === 'ing'){
-        tag = el('span', 'mp2-step-tag', '다음');
-        a.appendChild(tag);
+        tag = el('div', 'mp2-step-tag', 'Continue');
+        tag.appendChild(el('div', 'mp2-step-tag-arr'));
+        a.insertBefore(tag, a.firstChild);
       }
       li.appendChild(a);
       ol.appendChild(li);
@@ -330,6 +288,7 @@ NavShowMypage = False
       btn.classList.add('on');
       btn.setAttribute('aria-selected', 'true');
       state.cat = btn.getAttribute('data-cat');
+      btn.parentNode.setAttribute('data-cat', state.cat);
       render();
     });
   });
