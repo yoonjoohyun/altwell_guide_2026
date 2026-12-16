@@ -6,7 +6,7 @@ var ListEntryNav = (function(){
   function innerHtml(){
     return '<div class="page-loading__box">' +
       '<div class="page-loading__spinner" aria-hidden="true"></div>' +
-      '<p class="page-loading__text">로딩중입니다...</p></div>';
+      '<p class="page-loading__text">잠시만 기다려주세요<span style="margin-left:.14em;letter-spacing:.1em">...</span></p></div>';
   }
 
   function clearListLoading(){

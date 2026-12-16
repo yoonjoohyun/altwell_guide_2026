@@ -1,0 +1,57 @@
+/* 영상 · 시뮬레이터 진입 로딩 V2 — 흰 바탕 + 레드 오브젝트
+   page_loading.css 와 클래스 이름이 같아서, <link> 를 이 파일로 바꾸기만 하면 적용된다. */
+body.page-layout:has(#page-loading:not(.is-out)),
+body.page-list:has(#list-entry-loading){
+  overflow:hidden;
+}
+.page-loading{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#fff;
+  transition:opacity .35s ease,visibility .35s ease;
+}
+.page-loading.is-out{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.page-loading__box{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:27px;
+}
+/* 레드 그라데이션 링 — 트랙(연한 레드) 위를 꼬리가 달린 호가 돈다 */
+.page-loading__spinner{
+  position:relative;
+  width:66px;
+  height:66px;
+  border-radius:50%;
+  box-sizing:border-box;
+  background:conic-gradient(from 0deg,rgba(255,122,127,0) 0%,#ff7a7f 38%,#e3212a 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6.75px),#000 calc(100% - 6.75px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 6.75px),#000 calc(100% - 6.75px));
+  animation:page-loading-spin .8s linear infinite;
+}
+.page-loading__text{
+  margin:0;
+  font-size:22.5px;
+  font-weight:700;
+  letter-spacing:-.02em;
+  color:#EE3338;
+}
+@keyframes page-loading-spin{
+  to{transform:rotate(360deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .page-loading__spinner{animation-duration:2.4s}
+}
+/* 말줄임표 — 글자와 점 사이에 살짝 여백, 점끼리도 조금 벌려서 답답하지 않게 */
+.page-loading__dots{
+  margin-left:.14em;
+  letter-spacing:.1em;
+}
