@@ -100,14 +100,28 @@ function onSeek(ev){
     return file;
   })();
 
-  function closePlayer(){
+  function stopPlayback(){
     if(typeof SceneRunner !== 'undefined' && SceneRunner.pauseLesson){
       SceneRunner.pauseLesson();
     }
     if(typeof SceneMedia !== 'undefined' && SceneMedia.stop){
       SceneMedia.stop();
     }
+  }
+
+  function closePlayer(){
+    stopPlayback();
     location.href = backUrl;
+  }
+
+  /* 좌측 상단 ← : 브라우저 히스토리 뒤로. 직접 주소로 열었거나 기록이 없으면 리스트로 이동 */
+  function goBack(){
+    stopPlayback();
+    if(window.history.length > 1 && document.referrer){
+      window.history.back();
+    } else {
+      location.href = backUrl;
+    }
   }
 
   function syncPlayButton(){
@@ -138,5 +152,6 @@ function onSeek(ev){
 
   wireControls();
   window.closePlayer = closePlayer;
+  window.goBack = goBack;
 })();
 </script>

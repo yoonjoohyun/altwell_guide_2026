@@ -51,11 +51,11 @@
 }
 .lo-tl-marker{
   position:absolute;top:0;bottom:0;
-  width:2px;
-  background:rgba(0,0,0,.28);
-  box-shadow:1px 0 0 rgba(255,255,255,.22);
+  width:3px;
+  background:#ffd84a;
   transform:translateX(-50%);border-radius:1px;
 }
+.lo-tl-marker.passed{background:#fff}
 #lo-tlf{
   position:relative;z-index:2;
   height:100%;background:var(--red);border-radius:99px;width:1.2%;

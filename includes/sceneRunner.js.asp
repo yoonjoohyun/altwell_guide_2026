@@ -9,6 +9,16 @@ var SceneRunner = (function(){
   var playToken = 0;
   var gestureMediaScene = -1;
 
+  /* 재생 시계 — 표시 전용. 장면이 알려주는 진행 보고(reportProgress)는 듬성듬성 오므로,
+     그 사이는 performance.now() 로 이어서 보여주고, 보고가 올 때마다 실제 값으로 다시 맞춘다. */
+  var clockBase = 0;      /* 마지막으로 맞춘 시점의 영상 시간(ms) */
+  var clockT0 = 0;        /* 그때의 performance.now() */
+  var clockCap = 0;       /* 시계가 넘어갈 수 없는 상한(현재 장면의 끝 + 장면 사이 간격) */
+  var shownMs = 0;        /* 화면에 마지막으로 표시한 시간 — 줄어들지 않게 한다 */
+  var pausedShown = -1;   /* 일시정지 순간 표시값(고정) */
+  var pausedAtElapsed = -1;
+  var tickId = 0;
+
   function getCanvas(){ return document.getElementById('motion-canvas'); }
 
   function getInterSceneGapMs(){
@@ -43,6 +53,68 @@ var SceneRunner = (function(){
     return m + ':' + (sec < 10 ? '0' : '') + sec;
   }
 
+  function syncClock(ms){
+    clockBase = ms;
+    clockT0 = performance.now();
+  }
+
+  /* 지금 화면에 보여줄 영상 시간(ms) */
+  function displayMs(){
+    var total = getTotalDuration();
+    var v;
+    if(state === 'playing'){
+      v = clockBase + (performance.now() - clockT0);
+      if(clockCap > 0 && v > clockCap) v = clockCap;
+      if(v < elapsedMs) v = elapsedMs;
+      if(v < shownMs) v = shownMs;
+    } else if(pausedShown >= 0 && elapsedMs === pausedAtElapsed){
+      v = pausedShown;
+    } else {
+      pausedShown = -1;
+      v = elapsedMs;
+    }
+    if(total > 0 && v > total) v = total;
+    shownMs = v;
+    return v;
+  }
+
+  /* 시간 글자(초가 바뀔 때만)와 진행 바만 가볍게 갱신 */
+  function renderTime(v){
+    var total = getTotalDuration();
+    var pct = total > 0 ? Math.min(100, (v / total) * 100) : 0;
+    var tlf = document.getElementById('lo-tlf');
+    var tlt = document.getElementById('lo-tlt');
+    var timeCurrent = document.getElementById('time-current');
+    var txt = fmtMs(v);
+    if(tlf) tlf.style.width = pct + '%';
+    if(tlt) tlt.style.left = pct + '%';
+    if(timeCurrent && timeCurrent.textContent !== txt) timeCurrent.textContent = txt;
+    syncMarkers(pct);
+  }
+
+  function tick(){
+    if(state !== 'playing'){ tickId = 0; return; }
+    renderTime(displayMs());
+    tickId = requestAnimationFrame(tick);
+  }
+
+  function startTicker(){
+    if(tickId) return;
+    tickId = requestAnimationFrame(tick);
+  }
+
+  /* 구간 구분선 색: 진행 바가 지나간 구분선은 흰색(빨강 위), 아직인 구분선은 노랑(회색 위) */
+  function syncMarkers(pctNow){
+    var c = document.getElementById('lo-tl-markers');
+    var i;
+    var on;
+    if(!c) return;
+    for(i = 0; i < c.children.length; i++){
+      on = parseFloat(c.children[i].getAttribute('data-pct')) <= pctNow;
+      if(c.children[i].classList.contains('passed') !== on) c.children[i].classList.toggle('passed', on);
+    }
+  }
+
   function renderTimelineMarkers(){
     var container = document.getElementById('lo-tl-markers');
     if(!container) return;
@@ -51,8 +123,10 @@ var SceneRunner = (function(){
     if(total <= 0 || scenes.length < 2) return;
     for(var i = 1; i < scenes.length; i++){
       var pct = (getSceneStartMs(i) / total) * 100;
+      if(pct <= 0 || pct >= 100) continue;
       var mark = document.createElement('span');
       mark.className = 'lo-tl-marker';
+      mark.setAttribute('data-pct', pct);
       mark.style.left = pct + '%';
       mark.setAttribute('aria-hidden', 'true');
       container.appendChild(mark);
@@ -61,15 +135,9 @@ var SceneRunner = (function(){
 
   function updatePlayerUI(){
     var total = getTotalDuration();
-    var pct = total > 0 ? Math.min(100, (elapsedMs / total) * 100) : 0;
-    var tlf = document.getElementById('lo-tlf');
-    var tlt = document.getElementById('lo-tlt');
-    var timeCurrent = document.getElementById('time-current');
     var timeTotal = document.getElementById('time-total');
     var sceneNum = document.getElementById('scene-number');
-    if(tlf) tlf.style.width = pct + '%';
-    if(tlt) tlt.style.left = pct + '%';
-    if(timeCurrent) timeCurrent.textContent = fmtMs(elapsedMs);
+    renderTime(displayMs());
     if(timeTotal) timeTotal.textContent = fmtMs(total);
     if(sceneNum){
       if(currentIndex >= 0 && scenes[currentIndex]){
@@ -189,6 +257,12 @@ var SceneRunner = (function(){
     var startElapsed = getSceneStartMs(index);
     if(!isRunActive(runToken)) return;
 
+    /* 시계: 장면이 시작될 때 장면 시작 시각으로 맞추고, 다음 장면 시작 시각을 넘지 못하게 한다 */
+    pausedShown = -1;
+    shownMs = startElapsed;
+    syncClock(startElapsed);
+    clockCap = startElapsed + (scene.duration || 0) + (index < scenes.length - 1 ? getInterSceneGapMs() : 0);
+
     if(gestureMediaScene === index){
       beginGestureMedia(index);
     }
@@ -204,6 +278,7 @@ var SceneRunner = (function(){
       reportProgress: function(ms){
         if(runToken !== playToken) return;
         elapsedMs = startElapsed + ms;
+        syncClock(elapsedMs);
         updatePlayerUI();
       }
     };
@@ -231,6 +306,7 @@ var SceneRunner = (function(){
     }
 
     elapsedMs = startElapsed + (scene.duration || 0);
+    syncClock(elapsedMs);
     updatePlayerUI();
 
     if(index < scenes.length - 1){
@@ -251,6 +327,8 @@ var SceneRunner = (function(){
 
     var runToken = ++playToken;
     state = 'playing';
+    pausedShown = -1;
+    startTicker();
 
     try {
       if(currentIndex < 0){
@@ -287,6 +365,8 @@ var SceneRunner = (function(){
 
   function pauseLesson(){
     if(state === 'playing'){
+      pausedShown = displayMs();
+      pausedAtElapsed = elapsedMs;
       state = 'paused';
       playToken++;
       gestureMediaScene = -1;
@@ -306,6 +386,9 @@ var SceneRunner = (function(){
     state = 'idle';
     currentIndex = -1;
     elapsedMs = 0;
+    pausedShown = -1;
+    shownMs = 0;
+    syncClock(0);
     stopMedia();
     resetLessonVisuals();
     clearCanvas();
@@ -332,6 +415,9 @@ var SceneRunner = (function(){
     applyPriorEndStates(index);
     currentIndex = index;
     elapsedMs = getSceneStartMs(index);
+    pausedShown = -1;
+    shownMs = elapsedMs;
+    syncClock(elapsedMs);
     updatePlayerUI();
   }
 

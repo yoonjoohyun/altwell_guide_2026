@@ -21,6 +21,7 @@
 10. [Guide03 현행](#10-guide03-현행)
 11. [씬 공통 작업 — 화면 맞춤 · 클로징 · 시뮬](#11-씬-공통-작업--화면-맞춤--클로징--시뮬)
 12. [Guide04·05 현행 — 모션그래픽 공통 제작 가이드](#12-guide0405-현행--모션그래픽-공통-제작-가이드)
+13. [관리자 페이지 등록 정보 (registry)](#13-관리자-페이지-등록-정보-registry)
 
 ---
 
@@ -1981,6 +1982,41 @@ Guide04·05는 `G04Kit`(`includes/series/guide04/guide04_common.js.asp`)을 공�
 
 ---
 
+## 13. 관리자 페이지 등록 정보 (registry)
+
+리스트는 관리자 페이지 「스마트 가이드 신규 등록」 폼으로 서버에 등록한다. 폼에 넣을 값(고유번호·구분·재생시간·제목·설명·섹션 구성)을 `registry/` 에서 자동 생성해 관리한다.
+
+| 파일 | 역할 |
+|------|------|
+| `registry/guide_admin_registry.md` | 폼에 그대로 입력하는 값 (사람이 읽는 버전, **자동 생성 — 직접 수정 금지**) |
+| `registry/guide_admin_registry.json` | 같은 값의 데이터 버전 (자동 생성) |
+| `registry/build_registry.js` | 생성기. `node registry/build_registry.js` 재생성 / `--check` 최신 여부 확인 |
+| `registry/sim_sections.json` | 시뮬레이션 섹션 구성 (**수동 관리**) |
+
+### 폼 항목 ← 값의 출처
+
+| 폼 항목 | 값 | 자동으로 읽는 곳 |
+|---------|----|------------------|
+| 고유번호 (id_num) | **학습 트래킹에 쓰는 번호** — 영상 1·2·3·7·9, 시뮬레이션 4·5·6·8·10 (영상과 시뮬레이션이 번호를 공유하지 않음) | `includes/readLog.js.asp` 의 `GUIDE` / `SIM` 표 (`id`, 추적 `title`) |
+| 구분 | `가이드영상` 또는 `시뮬레이션` | 어느 리스트(`guide.asp`/`sim.asp`)에 있는지 |
+| 재생시간 (초) | 영상: 플레이어 리모콘의 총 시간과 같은 계산 — 씬별 음성 mp4 길이(파일마다 ms 반올림) 합 + 씬 사이 gap(`SceneTransition.gapMs`, 3초) × (씬 수−1), 초 단위 내림(`fmtMs`). 시뮬레이션: 고정값이 없어 `0` | `scenes/sceneNN.constants.js.asp` 의 `mediaSequence` + `voice/guide_season01/guideNN/*.mp4` (ffprobe) |
+| 제목 / 설명 | 리스트 항목의 `.lv3-name` / `.lv3-sum` (NEW 뱃지 제외) | `guide.asp` / `sim.asp` |
+| 섹션 구성 (영상) | 씬 제목 순서. 마지막 클로징 씬(`*_close.mp4`)은 제외 | `scenes/sceneNN.constants.js.asp` 의 `title:` |
+| 섹션 구성 (시뮬레이션) | 시뮬레이션 단계(질문·실습) 제목 순서 | `registry/sim_sections.json` |
+
+### 새 영상 · 시뮬레이션을 만들 때 (필수 마무리 절차)
+
+1. `includes/readLog.js.asp` 의 `GUIDE` / `SIM` 에 새 번호(`id`, 기존과 겹치지 않게)와 추적 `title` 을 추가한다. 이 번호가 곧 등록 폼의 id_num 이다 (없으면 생성기가 오류를 낸다).
+   `guide.asp` 또는 `sim.asp` 에 리스트 항목을 추가한다 (제목 · 설명 — 이 값이 그대로 등록 정보가 된다).
+2. 새 시뮬레이션이면 `registry/sim_sections.json` 에 `guideNN` 항목(단계 제목 배열)을 추가한다.
+3. `node registry/build_registry.js` 를 실행해 `guide_admin_registry.md/.json` 을 갱신한다 (ffprobe 필요, 없으면 이전 재생시간 유지 + 경고).
+4. 갱신된 `.md` 를 보고 관리자 페이지 폼에 입력한다.
+5. 씬 제목·음성 파일·리스트 문구를 바꾼 뒤에도 3번을 다시 실행한다. `node registry/build_registry.js --check` 가 `registry OK` 를 출력하면 최신이다.
+
+> `guide.asp` 리스트의 시간 라벨(예: `4분 37초`)은 사람이 적은 값이라 어긋날 수 있다. 서버 리스트는 관리자 폼에 입력한 재생시간(초)으로 만들어지므로, 등록에는 registry의 값을 쓴다. (headless Chromium 의 `<audio>.duration` 합과 ffprobe 합이 5개 가이드 모두 같은 것을 확인함 — 가이드01 277.456초 → 4:37)
+
+---
+
 ## 관련 파일 빠른 참조
 
 | 파일 | 내용 |
@@ -1988,6 +2024,7 @@ Guide04·05는 `G04Kit`(`includes/series/guide04/guide04_common.js.asp`)을 공�
 | `asset_design.asp` | 6계열 시안 + G01 애니 |
 | `includes/components/guide01_templates.asp` | guide01 clone template |
 | `includes/components/guide02_templates.asp` | guide02 clone template |
+| `registry/guide_admin_registry.md` | 관리자 페이지 등록값 (자동 생성, 13장) |
 | `includes/components/guide03_templates.asp` | guide03 clone template |
 | `includes/components/guide_close_panel.js.asp` | 클로징·시뮬 종료 공통 UI |
 | `includes/readLog.js.asp` | 시청·복습 확인 URL 호출 |

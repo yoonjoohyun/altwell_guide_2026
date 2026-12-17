@@ -7,231 +7,524 @@
 <title>마이페이지 - ALTWELL SMART GUIDE</title>
 <!--#include file="includes/fonts.asp"-->
 <!--#include file="includes/main_css.asp"-->
-<link rel="stylesheet" href="_css/mypage.css?v=20261020mp18b"/>
+<link rel="stylesheet" href="_css/list.css?v=20261216final"/>
+<link rel="stylesheet" href="_css/mypage.css?v=20261216dim2"/>
 </head>
-<body class="d2 page-list mp-page">
-<nav id="nav">
-  <button type="button" class="nav-logo" onclick="location.href='index.asp'" aria-label="홈으로">ALTWELL<span> SMART GUIDE</span></button>
-  <span id="nav-page-title">마이페이지</span>
-  <div class="nav-spacer"></div>
-</nav>
+<body class="d2 page-list lv3-page mp3-page">
+<%
+NavSubTitle = "마이페이지"
+NavShowMypage = True
+NavMypageAsList = True
+%>
+<!--#include file="includes/site_nav.asp"-->
 <div class="list-page" id="mypage">
   <div class="list-wrap">
-    <div class="lp-head">
-      <div class="lp-title">마이페이지</div>
-      <div class="lp-desc">가이드 영상과 시뮬레이션의 씬별 학습 상태를 확인합니다.</div>
+    <header class="lv3-head">
+      <div class="lv3-eyebrow">MY LEARNING</div>
+      <h1 class="lv3-title"><em>나의</em> 학습 현황</h1>
+      <p class="lv3-desc">가이드 영상과 실습 콘텐츠의 학습 현황을 한눈에 확인하고, 이어서 학습해 보세요.</p>
+    </header>
+
+    <!-- 학습 현황 요약 -->
+    <section class="mp3-summary" aria-label="학습 현황 요약">
+      <div class="mp3-cell is-all" id="mp3-cell-all">
+        <span class="mp3-wv" aria-hidden="true"><span class="mp3-wv-in mp3-wv-fill"></span></span>
+        <span class="mp3-all-body" id="mp3-all-body">
+          <span class="mp3-cell-label">전체</span>
+          <span class="mp3-all-pct"><b id="mp3-pct-all">0</b><em>%</em></span>
+          <span class="mp3-cell-count"><b id="mp3-done-all">0</b><span id="mp3-all-all">/0</span></span>
+        </span>
+      </div>
+      <div class="mp3-subcells">
+      <div class="mp3-cell">
+        <span class="mp3-donut" id="mp3-donut-guide" role="img" aria-label="가이드 영상 진행률"><span class="mp3-donut-in"><b id="mp3-pct-guide">0</b><em>%</em></span></span>
+        <span class="mp3-cell-label">가이드 영상</span>
+        <span class="mp3-cell-count"><b id="mp3-done-guide">0</b><span id="mp3-all-guide">/0</span></span>
+        <span class="mp3-cell-bar"><i id="mp3-bar-guide"></i></span>
+      </div>
+      <div class="mp3-cell is-sim">
+        <span class="mp3-donut" id="mp3-donut-sim" role="img" aria-label="실습 콘텐츠 진행률"><span class="mp3-donut-in"><b id="mp3-pct-sim">0</b><em>%</em></span></span>
+        <span class="mp3-cell-label">실습 콘텐츠</span>
+        <span class="mp3-cell-count"><b id="mp3-done-sim">0</b><span id="mp3-all-sim">/0</span></span>
+        <span class="mp3-cell-bar"><i id="mp3-bar-sim"></i></span>
+      </div>
+      </div>
+    </section>
+
+    <nav class="lv3-tabs" role="tablist" aria-label="콘텐츠 구분">
+      <button type="button" class="lv3-tab tab-g on" role="tab" aria-selected="true" data-cat="guide">영상 학습 현황</button>
+      <button type="button" class="lv3-tab tab-s" role="tab" aria-selected="false" data-cat="sim">실습 콘텐츠 현황</button>
+    </nav>
+
+    <div class="mp3-panel">
+      <div class="mp3-filters" role="group" aria-label="학습 상태 필터">
+        <button type="button" class="mp3-fl on" data-filter="all">전체</button>
+        <button type="button" class="mp3-fl" data-filter="ing">학습 중</button>
+        <button type="button" class="mp3-fl" data-filter="done">완료</button>
+        <button type="button" class="mp3-fl" data-filter="todo">시작 전</button>
+      </div>
+      <div id="mp3-list"></div>
+      <div class="mp3-empty" id="mp3-empty" hidden>해당하는 학습 내용이 없습니다.</div>
     </div>
-    <div class="mp-cats" role="tablist" aria-label="카테고리">
-      <button type="button" class="mp-cat on" role="tab" aria-selected="true" data-cat="guide">가이드 영상</button>
-      <button type="button" class="mp-cat" role="tab" aria-selected="false" data-cat="sim">실습 콘텐츠</button>
-    </div>
-    <div id="mp-list"></div>
   </div>
+<!--#include file="includes/list_footer.asp"-->
 </div>
 <script>
 (function(){
+  /* ───────────────────────────────────────────────
+     나중에 DB(ReadLog)에서 완료된 씬 기록을 받아
+     DONE_MAP에 "구분_영상번호_씬번호": 1 형태로 넣어주면
+     해당 씬만 완료(done: true)로 표시된다.
+     예시: var DONE_MAP = { "guide_1_1": 1, "guide_1_3": 1, "sim_2_1": 1 };
+     ─────────────────────────────────────────────── */
+  
+  <%
+	Set clsCon = Server.CreateObject("ComMTS.clsMTS")
+	Set rs = Server.CreateObject("ADODB.RecordSet")
+
+	conStr = Application("ConnectionString")
+
+	sql = " SELECT a.id_num, section, div from t_bzguide_sub a,  t_bzguide_info b where member_no='"& session("gvuserid") &"' and a.id_num=b.id_num order by div, a.id_num, section "
+
+	retVal = clsCon.GetRecordSet(conStr, sql)
+
+	If retVal Then
+		Set rs = clsCon.Rs
+		clsCon.Rs.Close()
+	End If
+
+	If rs.EOF Then
+  %>
+  var DONE_MAP = window.DONE_MAP || {};
+  <%
+  else
+  %>
+  var DONE_MAP = {
+	<%
+	do until rs.eof 
+		if rs("div")="m" Then
+			div_txt="guide"
+		else
+			div_txt="sim"
+		end if
+		id_num=rs("id_num")
+		section=rs("section")
+	%>
+	  "<%=div_txt%>_<%=id_num%>_<%=section%>": 1,
+	<%
+	rs.movenext
+	loop
+	%>
+	
+	
+  };
+  <%
+  end if
+  %>
+  var T = { a: 't1', b: 't2', c: 't3', d: 't4', e: 't5' };
+
+  function mk(cat, no, titles){
+    var lessonNum = parseInt(no, 10);
+    var out = [];
+    var i;
+    var key;
+    for(i = 0; i < titles.length; i++){
+      key = cat + '_' + lessonNum + '_' + (i + 1);
+      out.push({
+        title: titles[i],
+        done: !!(DONE_MAP && DONE_MAP[key])
+      });
+    }
+    return out;
+  }
+
+<%
+Function JsEscape(ByVal rawVal)
+  Dim s
+  s = "" & rawVal
+  s = Replace(Replace(s, vbCrLf, " "), vbLf, " ")
+  s = Replace(s, "\", "\\")
+  s = Replace(s, "'", "\'")
+  JsEscape = s
+End Function
+
+Function GetToneBySeq(ByVal seq)
+  Select Case seq
+    Case 1 : GetToneBySeq = "T.a"
+    Case 2 : GetToneBySeq = "T.b"
+    Case 3 : GetToneBySeq = "T.c"
+    Case 4 : GetToneBySeq = "T.d"
+    Case 5 : GetToneBySeq = "T.e"
+    Case Else : GetToneBySeq = "T.a"
+  End Select
+End Function
+
+Function RenderLessonList(ByVal divCode, ByVal jsKey, ByVal modeType)
+  Dim conStr
+  Dim clsCon, retVal, rsInfo
+  Dim clsSec, retSec, rsSec
+  Dim sqlInfo, sqlSec
+  Dim seq, noStr, toneStr, hrefStr, unitStr, doneLabelStr, ctaStr
+  Dim idNum, safeTitle, secArrStr, secTitle, outStr
+  Dim firstItem, firstSec
+
+  conStr = Application("ConnectionString")
+
+  Set clsCon = Server.CreateObject("ComMTS.clsMTS")
+  Set rsInfo = Server.CreateObject("ADODB.RecordSet")
+
+  sqlInfo = " SELECT MAX(I.idx) AS idx, " & _
+            "        I.id_num, " & _
+            "        MAX(I.title) AS title, " & _
+            "        I.div, " & _
+            "        MAX(I.video_content) AS video_content, " & _
+            "        MAX(I.play_time) AS play_time, " & _
+            "        MAX(I.use_yn) AS use_yn " & _
+            " FROM t_bzguide_info I WITH(NOLOCK) " & _
+            " WHERE I.div = '" & Replace(divCode, "'", "''") & "' " & _
+            " GROUP BY I.id_num, I.div " & _
+            " ORDER BY I.id_num ASC, MAX(I.idx) DESC "
+
+  outStr = jsKey & ": [" & vbCrLf
+  seq = 0
+  firstItem = True
+
+  retVal = clsCon.GetRecordSet(conStr, sqlInfo)
+  If retVal Then
+    Set rsInfo = clsCon.Rs
+
+    Do While Not rsInfo.EOF
+      seq = seq + 1
+      noStr = Right("0" & CStr(seq), 2)
+      toneStr = GetToneBySeq(seq)
+      idNum = CLng(rsInfo("id_num"))
+      safeTitle = JsEscape(rsInfo("title"))
+
+      If modeType = "guide" Then
+        hrefStr = "guide" & noStr & "_smartguide.asp?from=guide"
+        unitStr = "씬"
+        doneLabelStr = "학습 완료"
+        ctaStr = "['시작하기', '이어서 보기', '다시 보기']"
+      Else
+        hrefStr = "guide" & noStr & "_simulator.asp"
+        unitStr = "스텝"
+        doneLabelStr = "복습 완료"
+        ctaStr = "['시작하기', '이어서 풀기', '다시 풀기']"
+      End If
+
+      ' 해당 id_num의 섹션 목록 조회
+      sqlSec = " SELECT section, section_name " & _
+               " FROM t_bzguide_section WITH(NOLOCK) " & _
+               " WHERE id_num = " & idNum & " " & _
+               " ORDER BY section ASC "
+
+      Set clsSec = Server.CreateObject("ComMTS.clsMTS")
+      Set rsSec = Server.CreateObject("ADODB.RecordSet")
+
+      secArrStr = ""
+      firstSec = True
+
+      retSec = clsSec.GetRecordSet(conStr, sqlSec)
+      If retSec Then
+        Set rsSec = clsSec.Rs
+        Do While Not rsSec.EOF
+          secTitle = JsEscape(rsSec("section_name"))
+          If Not firstSec Then secArrStr = secArrStr & ", "
+          secArrStr = secArrStr & "'" & secTitle & "'"
+          firstSec = False
+          rsSec.MoveNext
+        Loop
+        If Not rsSec Is Nothing Then
+          If rsSec.State <> 0 Then rsSec.Close()
+        End If
+      End If
+      Set rsSec = Nothing
+      Set clsSec = Nothing
+
+      If Not firstItem Then outStr = outStr & "," & vbCrLf
+
+      outStr = outStr & "  { no: '" & noStr & "', tone: " & toneStr & ", title: '" & safeTitle & "', href: '" & hrefStr & "', " & _
+               "unit: '" & unitStr & "', doneLabel: '" & doneLabelStr & "', cta: " & ctaStr & ", " & _
+               "scenes: mk('" & modeType & "', " & idNum & ", [" & secArrStr & "]) }"
+
+      firstItem = False
+      rsInfo.MoveNext
+    Loop
+
+    If Not rsInfo Is Nothing Then
+      If rsInfo.State <> 0 Then rsInfo.Close()
+    End If
+  End If
+
+  Set rsInfo = Nothing
+  Set clsCon = Nothing
+
+  outStr = outStr & vbCrLf & "]"
+  RenderLessonList = outStr
+End Function
+%>
+
   var DATA = {
-    guide: [
-      {
-        title: '오토십 알아보기',
-        href: 'guide01_smartguide.asp?from=guide',
-        tone: 'tone-a',
-        doneLabel: '학습 완료',
-        scenes: [
-          { title: '오토십이란?', done: true },
-          { title: '오토십의 장점', done: true },
-          { title: '어떻게 구독하나요?', done: true },
-          { title: '결제와 배송', done: true },
-          { title: 'E.P와 추천포인트 발생', done: true },
-          { title: '구독 중 추가·갱신종료', done: true },
-          { title: '오토십, 이것만 기억하세요', done: true }
-        ]
-      },
-      {
-        title: '스타트팩 알아보기',
-        href: 'guide02_smartguide.asp?from=guide',
-        tone: 'tone-b',
-        doneLabel: '학습 완료',
-        scenes: [
-          { title: '스타트팩이란?', done: true },
-          { title: '누가, 언제 구매할 수 있나요?', done: true },
-          { title: '스타트팩은 두 종류 입니다.', done: true },
-          { title: '스타트팩의 가장 큰 혜택', done: true },
-          { title: '추천인에게는 어떤 혜택이 있나요?', done: false },
-          { title: '스타트팩과 초기 승급', done: false },
-          { title: '왜 스타트팩을 운영할까요?', done: false },
-          { title: '스타트팩 핵심 내용', done: false }
-        ]
-      },
-      {
-        title: 'BASE사업자 이해하기',
-        href: 'guide03_smartguide.asp?from=guide',
-        tone: 'tone-c',
-        doneLabel: '학습 완료',
-        scenes: [
-          { title: 'BASE사업자란?', done: false },
-          { title: 'BASE사업자의 기본 구성', done: false },
-          { title: 'BASE사업자 본인 조건', done: false },
-          { title: '파트너 2명의 조건', done: false },
-          { title: '오토십으로 BASE사업자 만들기', done: false },
-          { title: 'S.E.P실적으로 BASE사업자 만들기', done: false },
-          { title: '파트너 실적에서 꼭 기억할 점', done: false },
-          { title: 'BASE사업자 자격과 보상', done: false },
-          { title: 'BASE사업자를 늘려야 하는 이유', done: false },
-          { title: 'BASE 사업자 핵심 내용', done: false }
-        ]
-      }
-    ],
-    sim: [
-      {
-        title: '오토십 알아보기',
-        href: 'guide01_simulator.asp',
-        tone: 'tone-a',
-        doneLabel: '복습 완료',
-        scenes: [
-          { title: '오토십이란?', done: false },
-          { title: '오토십의 장점', done: false },
-          { title: '어떻게 구독하나요?', done: false },
-          { title: '결제와 배송', done: false },
-          { title: 'E.P와 추천포인트 발생', done: false },
-          { title: '구독 중 추가·갱신종료', done: false },
-          { title: '오토십, 이것만 기억하세요', done: false }
-        ]
-      },
-      {
-        title: '스타트팩 알아보기',
-        href: 'guide02_simulator.asp',
-        tone: 'tone-b',
-        doneLabel: '복습 완료',
-        scenes: [
-          { title: '스타트팩이란?', done: false },
-          { title: '누가, 언제 구매할 수 있나요?', done: false },
-          { title: '스타트팩은 두 종류 입니다.', done: false },
-          { title: '스타트팩의 가장 큰 혜택', done: false },
-          { title: '추천인에게는 어떤 혜택이 있나요?', done: false },
-          { title: '스타트팩과 초기 승급', done: false },
-          { title: '왜 스타트팩을 운영할까요?', done: false },
-          { title: '스타트팩 핵심 내용', done: false }
-        ]
-      },
-      {
-        title: 'BASE사업자 이해하기',
-        href: 'guide03_simulator.asp',
-        tone: 'tone-s',
-        doneLabel: '복습 완료',
-        scenes: [
-          { title: 'BASE 본인 조건', done: false },
-          { title: '오토십으로 파트너 조건', done: false },
-          { title: 'S.E.P로 파트너 조건', done: false },
-          { title: '섞인 파트너 판정', done: false },
-          { title: '합산 SEP 판정', done: false },
-          { title: '이번 달 BASE 자격 만들기', done: false }
-        ]
-      }
-    ]
+	<%= RenderLessonList("m", "guide", "guide") %>,
+	<%= RenderLessonList("s", "sim", "sim") %>
   };
 
-  function countDone(scenes){
+  var state = { cat: 'guide', filter: 'all' };
+
+  function countDone(list){
     var n = 0;
     var i;
-    for(i = 0; i < scenes.length; i++) if(scenes[i].done) n++;
+    for(i = 0; i < list.length; i++) if(list[i].done) n++;
     return n;
   }
 
-  function sceneHref(lesson, index){
-    var join = lesson.href.indexOf('?') >= 0 ? '&' : '?';
-    return lesson.href + join + 'scene=' + (index + 1);
+  function statusOf(lesson){
+    var d = countDone(lesson.scenes);
+    if(d === 0) return 'todo';
+    if(d === lesson.scenes.length) return 'done';
+    return 'ing';
   }
 
-  function renderLesson(lesson){
-    var section = document.createElement('section');
-    var head = document.createElement('div');
-    var title = document.createElement('h2');
-    var count = document.createElement('span');
-    var row = document.createElement('div');
+  function nextIndex(lesson){
+    var i;
+    for(i = 0; i < lesson.scenes.length; i++) if(!lesson.scenes[i].done) return i;
+    return -1;
+  }
+
+  function sceneHref(lesson, index){
+    return lesson.href + (lesson.href.indexOf('?') >= 0 ? '&' : '?') + 'scene=' + (index + 1);
+  }
+
+  function totals(cat){
+    var done = 0;
+    var all = 0;
+    var i;
+    for(i = 0; i < DATA[cat].length; i++){
+      done += countDone(DATA[cat][i].scenes);
+      all += DATA[cat][i].scenes.length;
+    }
+    return { done: done, all: all };
+  }
+
+  function lessonTotals(cat){
+    var done = 0;
+    var all = DATA[cat].length;
+    var i;
+    for(i = 0; i < all; i++){
+      if(statusOf(DATA[cat][i]) === 'done') done++;
+    }
+    return { done: done, all: all };
+  }
+
+  function pct(a, b){
+    return b ? Math.round(a / b * 100) : 0;
+  }
+
+  function el(tag, cls, text){
+    var node = document.createElement(tag);
+    if(cls) node.className = cls;
+    if(text != null) node.textContent = text;
+    return node;
+  }
+
+  /* ── 요약 ── */
+  function renderSummary(){
+    var g = totals('guide');
+    var s = totals('sim');
+    var gl = lessonTotals('guide');
+    var sl = lessonTotals('sim');
+    var rows = [
+      ['all', g.done + s.done, g.all + s.all, gl.done + sl.done, gl.all + sl.all],
+      ['guide', g.done, g.all, gl.done, gl.all],
+      ['sim', s.done, s.all, sl.done, sl.all]
+    ];
+    var i;
+    var p;
+    var donut;
+    var bar;
+    var cell = document.getElementById('mp3-cell-all');
+    var body = document.getElementById('mp3-all-body');
+    var old = cell.querySelector('.mp3-wv.is-text');
+    var wv;
+    var wvin;
+    var clone;
+    var ids;
+    var k;
+
+    for(i = 0; i < rows.length; i++){
+      p = pct(rows[i][1], rows[i][2]);
+      donut = document.getElementById('mp3-donut-' + rows[i][0]);
+      bar = document.getElementById('mp3-bar-' + rows[i][0]);
+      if(donut){ donut.setAttribute('data-p', p); donut.style.setProperty('--p', p); }
+      if(bar) bar.style.width = p + '%';
+      document.getElementById('mp3-pct-' + rows[i][0]).textContent = p;
+      document.getElementById('mp3-done-' + rows[i][0]).textContent = rows[i][3];
+      document.getElementById('mp3-all-' + rows[i][0]).textContent = '/' + rows[i][4];
+    }
+
+    /* 전체 카드: 흰 글자 복제본을 채움 영역에만 보이게 겹친다 */
+    if(old) cell.removeChild(old);
+    clone = body.cloneNode(true);
+    ids = clone.querySelectorAll('[id]');
+    for(k = 0; k < ids.length; k++) ids[k].removeAttribute('id');
+    clone.removeAttribute('id');
+    clone.classList.add('is-on');
+    clone.setAttribute('aria-hidden', 'true');
+    wv = document.createElement('span');
+    wv.className = 'mp3-wv is-text';
+    wv.setAttribute('aria-hidden', 'true');
+    wvin = document.createElement('span');
+    wvin.className = 'mp3-wv-in';
+    wvin.appendChild(clone);
+    wv.appendChild(wvin);
+    cell.appendChild(wv);
+    window.requestAnimationFrame(function(){
+      cell.style.setProperty('--p', pct(g.done + s.done, g.all + s.all));
+    });
+  }
+
+  /* ── 레슨 행 ── */
+  function renderLesson(lesson, open){
+    var st = statusOf(lesson);
     var done = countDone(lesson.scenes);
     var total = lesson.scenes.length;
+    var next = nextIndex(lesson);
+    var art = el('article', 'mp3-lesson is-' + st + (open ? ' is-open' : ''));
+    var head = el('button', 'mp3-head');
+    var txt = el('span', 'mp3-txt');
+    var meta = el('span', 'mp3-meta');
+    var prog = el('span', 'mp3-prog');
+    var bar = el('span', 'mp3-bar');
+    var fill = el('i');
+    var side = el('span', 'mp3-side');
+    var body = el('div', 'mp3-body');
+    var inner = el('div', 'mp3-body-in');
+    var ol = el('ol', 'mp3-steps');
+    var foot = el('div', 'mp3-foot');
+    var cta = el('a', 'mp3-cta');
     var i;
-    var scene;
-    var card;
-    var thumb;
-    var cover;
-    var stamp;
-    var name;
+    var li;
+    var a;
+    var tag;
 
-    section.className = 'mp-lesson';
-    head.className = 'mp-lesson-head';
-    title.className = 'mp-lesson-title';
-    title.textContent = lesson.title;
-    if(done === total && total > 0){
-      count.className = 'mp-badge';
-      count.textContent = lesson.doneLabel + ' ' + done + '/' + total;
-    }else{
-      count.className = 'mp-count';
-      count.textContent = done + '/' + total;
-    }
-    head.appendChild(title);
-    head.appendChild(count);
+    head.type = 'button';
+    head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    meta.appendChild(el('b', null, st === 'done' ? lesson.doneLabel : (st === 'ing' ? '학습 중' : '시작 전')));
+    meta.appendChild(el('span', 'mp3-meta-sub', '총 ' + total + '개 ' + lesson.unit + ' · ' + done + '개 완료'));
+    txt.appendChild(el('span', 'mp3-name', lesson.title));
+    txt.appendChild(meta);
+    fill.style.width = pct(done, total) + '%';
+    bar.appendChild(fill);
+    prog.appendChild(bar);
+    prog.appendChild(el('span', 'mp3-num', done + '/' + total));
+    side.appendChild(el('span', 'mp3-chev'));
+    head.appendChild(el('span', 'mp3-no', lesson.no));
+    head.appendChild(txt);
+    head.appendChild(prog);
+    head.appendChild(side);
+    head.addEventListener('click', function(){
+      var isOpen = art.classList.toggle('is-open');
+      head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
 
-    row.className = 'mp-row';
-    for(i = 0; i < lesson.scenes.length; i++){
-      scene = lesson.scenes[i];
-      card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'mp-card';
-      card.setAttribute('data-href', sceneHref(lesson, i));
-      card.addEventListener('click', function(){
-        location.href = this.getAttribute('data-href');
-      });
-      thumb = document.createElement('div');
-      thumb.className = 'mp-thumb ' + lesson.tone;
-      if(scene.done){
-        cover = document.createElement('span');
-        cover.className = 'mp-cover';
-        stamp = document.createElement('span');
-        stamp.className = 'mp-stamp';
-        lesson.doneLabel.split(' ').forEach(function(part){
-          var line = document.createElement('span');
-          line.textContent = part;
-          stamp.appendChild(line);
-        });
-        cover.appendChild(stamp);
-        thumb.appendChild(cover);
+    for(i = 0; i < total; i++){
+      li = el('li');
+      a = el('a', 'mp3-step' + (lesson.scenes[i].done ? ' is-done' : '') + (i === next && st === 'ing' ? ' is-next' : ''));
+      a.href = sceneHref(lesson, i);
+      a.appendChild(el('span', 'mp3-mark', lesson.scenes[i].done ? '' : String(i + 1)));
+      a.appendChild(el('span', 'mp3-step-name', lesson.scenes[i].title));
+      if(i === next && st === 'ing'){
+        tag = el('div', 'mp3-step-tag', 'Continue');
+        tag.appendChild(el('div', 'mp3-step-tag-arr'));
+        a.insertBefore(tag, a.firstChild);
       }
-      name = document.createElement('div');
-      name.className = 'mp-scene-title';
-      name.textContent = (i + 1) + '. ' + scene.title;
-      card.appendChild(thumb);
-      card.appendChild(name);
-      row.appendChild(card);
+      li.appendChild(a);
+      ol.appendChild(li);
     }
 
-    section.appendChild(head);
-    section.appendChild(row);
-    return section;
+    cta.href = st === 'ing' ? sceneHref(lesson, next) : lesson.href;
+    cta.textContent = st === 'todo' ? lesson.cta[0] : (st === 'ing' ? lesson.cta[1] : lesson.cta[2]);
+    cta.className = 'mp3-cta' + (st === 'done' ? ' is-ghost' : '');
+    foot.appendChild(cta);
+
+    inner.appendChild(ol);
+    inner.appendChild(foot);
+    body.appendChild(inner);
+    art.appendChild(head);
+    art.appendChild(body);
+    return art;
   }
 
-  function render(cat){
-    var host = document.getElementById('mp-list');
-    var list = DATA[cat] || [];
+  function render(){
+    var host = document.getElementById('mp3-list');
+    var list = DATA[state.cat];
+    var shown = 0;
+    var firstIng = -1;
     var i;
+    var open;
     host.innerHTML = '';
-    for(i = 0; i < list.length; i++) host.appendChild(renderLesson(list[i]));
+    for(i = 0; i < list.length; i++){
+      if(firstIng < 0 && statusOf(list[i]) === 'ing') firstIng = i;
+    }
+    for(i = 0; i < list.length; i++){
+      if(state.filter !== 'all' && statusOf(list[i]) !== state.filter) continue;
+      open = (i === firstIng) || (firstIng < 0 && shown === 0 && state.filter !== 'all');
+      host.appendChild(renderLesson(list[i], open));
+      shown++;
+    }
+    document.getElementById('mp3-empty').hidden = shown > 0;
   }
 
-  document.querySelectorAll('.mp-cat').forEach(function(btn){
+  /* 도넛(모바일은 바): 해당 카테고리 탭이 활성화될 때 0에서부터 다시 차오른다 */
+  function refill(k){
+    var d = document.getElementById('mp3-donut-' + k);
+    var bar = document.getElementById('mp3-bar-' + k);
+    var v;
+    if(d){
+      v = d.getAttribute('data-p') || 0;
+      d.style.transition = 'none';
+      d.style.setProperty('--p', 0);
+      void d.offsetWidth;
+      d.style.transition = '';
+      d.style.setProperty('--p', v);
+    }
+    if(bar){
+      v = bar.style.width;
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      void bar.offsetWidth;
+      bar.style.transition = '';
+      bar.style.width = v;
+    }
+  }
+
+  document.querySelectorAll('.lv3-tab[data-cat]').forEach(function(btn){
     btn.addEventListener('click', function(){
-      document.querySelectorAll('.mp-cat').forEach(function(el){
-        el.classList.remove('on');
-        el.setAttribute('aria-selected', 'false');
+      var same = btn.classList.contains('on');
+      document.querySelectorAll('.lv3-tab[data-cat]').forEach(function(b){
+        b.classList.remove('on');
+        b.setAttribute('aria-selected', 'false');
       });
       btn.classList.add('on');
       btn.setAttribute('aria-selected', 'true');
-      render(btn.getAttribute('data-cat'));
+      state.cat = btn.getAttribute('data-cat');
+      document.body.classList.toggle('lv3-sim', state.cat === 'sim');
+      render();
+      if(!same) refill(state.cat);
     });
   });
 
-  render('guide');
+  document.querySelectorAll('.mp3-fl').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.mp3-fl').forEach(function(b){ b.classList.remove('on'); });
+      btn.classList.add('on');
+      state.filter = btn.getAttribute('data-filter');
+      render();
+    });
+  });
+
+  renderSummary();
+  render();
 })();
 </script>
 </body>

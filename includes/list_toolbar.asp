@@ -1,5 +1,5 @@
 <%
-' 리스트 V3 공용 도구줄 — 검색(밑줄형) + 정렬(번호순/최신순). 동작은 includes/list_filter_v3.js.asp
+' 리스트 공용 도구줄 — 검색(밑줄형) + 정렬(번호순/최신순). 동작은 includes/list_filter.js.asp
 %>
     <div class="lv3-tools" role="search">
       <label class="lv3-search">

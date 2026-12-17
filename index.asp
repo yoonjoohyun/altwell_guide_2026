@@ -21,7 +21,7 @@ NavShowMypage = True
     <h1 class="hero-title">앨트웰 비즈니스,<br><em>스마트하게</em> 시작하세요</h1>
     <p class="hero-desc">가이드 영상과 실습 콘텐츠로<br>비즈니스 성장을 위한 핵심 내용을 알아보세요.</p>
     <div class="hero-ctas">
-      <button class="hcta p" onclick="location.href='guide_v3.asp'">
+      <button class="hcta p" onclick="location.href='guide.asp'">
         <span class="hcta-icon">
           <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
             <!-- projector body -->
@@ -48,7 +48,7 @@ NavShowMypage = True
         </span>
         <span class="hcta-label">가이드 영상<br>학습하기</span>
       </button>
-      <button class="hcta s" onclick="location.href='sim_v3.asp'">
+      <button class="hcta s" onclick="location.href='sim.asp'">
         <span class="hcta-icon">
           <svg viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
             <!-- tablet body -->

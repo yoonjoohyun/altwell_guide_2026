@@ -1,4 +1,4 @@
-/* guide_v3.asp · sim_v3.asp — 목록 페이지 V3 (메인 페이지 톤: 중앙 정렬 · 도트 그리드 · 라운드 · 레드/블루 포인트) */
+/* guide.asp · sim.asp — 목록 페이지 (메인 페이지 톤: 중앙 정렬 · 도트 그리드 · 라운드 · 레드/블루 포인트) */
 
 .lv3-page{
   --lv-accent:#EE3338;--lv-accent2:#b91c1c;--lv-ga:#ff7a7f;--lv-gb:#e3212a;--lv-soft:rgba(238,51,56,.08);--lv-softline:rgba(238,51,56,.22);--lv-glow:rgba(238,51,56,.32);

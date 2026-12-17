@@ -1,9 +1,13 @@
 <script>
-/* closePlayer — video_controller_bottom.asp에서 window에 등록 */
+/* closePlayer · goBack — video_controller_bottom.asp에서 window에 등록 */
 (function(){
   var back = document.getElementById('lo-back');
   if(back && typeof closePlayer === 'function' && !back.getAttribute('onclick')){
     back.onclick = closePlayer;
+  }
+  /* 영상 화면의 ← 는 히스토리 뒤로 (시뮬레이터 화면은 이 파일을 쓰지 않는다) */
+  if(back && typeof goBack === 'function'){
+    back.onclick = goBack;
   }
 })();
 

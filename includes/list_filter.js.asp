@@ -1,5 +1,5 @@
 <script>
-/* 리스트 V3 — 검색 + 번호순/최신순 정렬
+/* 리스트 — 검색 + 번호순/최신순 정렬
    최신순: 번호가 큰(나중에 추가된) 콘텐츠가 위로. li 에 data-date="YYYY-MM-DD" 가 있으면 날짜를 우선한다. */
 (function(){
   var list = document.querySelector('.lv3-list');

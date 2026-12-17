@@ -457,7 +457,7 @@ var Guide05Simulator = (function(){
       rateLines: ['SP : 3P', 'FC : 4P', 'GC↑~ : 5P', '남은 몫은 상위로', '동급&추월 조직은 포인트 X'],
       legendRanks: ['JP', 'P', 'SP', 'FC', 'GC', 'DC'],
       build: guide05SimHardTree,
-      success: '합계 8P입니다. 김영희보다 높은 DC(Base 미유지)의 조직은 추월 조직이라 전부 0P이고, 동급 GC 조직도 0P입니다. 좌측은 FC가 4P를 먼저 가져가 1대 FC는 5P, 그 아래 Base 사업자는 1P씩 남습니다.'
+      success: '합계 8P입니다. 1대 F.C에서 발생한 5P는 김영희가 모두 받습니다. 2대 P와 S.P에서 각각 발생한 5P는 F.C가 4P씩 받고 김영희가 1P씩 받습니다. 3대 P에서 발생한 5P는 S.P가 3P, F.C가 1P, 김영희가 1P를 받습니다. 우측 D.C 하위 조직은 추월 조직으로 제외됩니다.'
     }
   ];
 

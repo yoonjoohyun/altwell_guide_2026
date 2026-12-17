@@ -155,6 +155,18 @@ var AssetShowcase = (function(){
     }
   }
 
+  /* 구간 구분선 색: 진행 바가 지나간 구분선은 흰색(빨강 위), 아직인 구분선은 노랑(회색 위) */
+  function syncMarkers(pctNow){
+    var c = document.getElementById('lo-tl-markers');
+    var i;
+    var on;
+    if(!c) return;
+    for(i = 0; i < c.children.length; i++){
+      on = parseFloat(c.children[i].getAttribute('data-pct')) <= pctNow;
+      if(c.children[i].classList.contains('passed') !== on) c.children[i].classList.toggle('passed', on);
+    }
+  }
+
   function renderTimelineMarkers(){
     var container = document.getElementById('lo-tl-markers');
     if(!container) return;
@@ -162,8 +174,10 @@ var AssetShowcase = (function(){
     var total = totalMs();
     for(var i = 1; i < SCENES.length; i++){
       var pct = (i * SCENE_MS / total) * 100;
+      if(pct <= 0 || pct >= 100) continue;
       var mark = document.createElement('span');
       mark.className = 'lo-tl-marker';
+      mark.setAttribute('data-pct', pct);
       mark.style.left = pct + '%';
       container.appendChild(mark);
     }
@@ -181,6 +195,7 @@ var AssetShowcase = (function(){
 
     if(tlf) tlf.style.width = pct + '%';
     if(tlt) tlt.style.left = pct + '%';
+    syncMarkers(pct);
     if(cur) cur.textContent = fmtMs(elapsedMs);
     if(tot) tot.textContent = fmtMs(total);
     if(sn && SCENES[sceneIndex]){
