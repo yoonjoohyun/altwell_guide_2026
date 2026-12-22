@@ -93,7 +93,7 @@
 .lv3-row:active .lv3-arrow::after{border-color:#fff}
 
 /* ── 도구줄: 검색(밑줄형) + 정렬(텍스트) ── */
-.lv3-tools{display:flex;align-items:center;gap:clamp(16px,3vw,28px);margin-bottom:clamp(14px,2vw,20px)}
+.lv3-tools{display:flex;align-items:center;gap:clamp(16px,3vw,28px);margin-bottom:clamp(14px,2vw,20px);box-sizing:border-box;padding-left:10px;padding-right:10px}
 .lv3-search{
   position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:48px;padding:0 2px 0 4px;
   border-bottom:2px solid rgba(0,0,0,.14);color:#8b93a1;cursor:text;transition:border-color .2s,box-shadow .2s,color .2s;

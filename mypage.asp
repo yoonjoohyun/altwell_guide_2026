@@ -8,7 +8,7 @@
 <!--#include file="includes/fonts.asp"-->
 <!--#include file="includes/main_css.asp"-->
 <link rel="stylesheet" href="_css/list.css?v=20261216final"/>
-<link rel="stylesheet" href="_css/mypage.css?v=20261216dim2"/>
+<link rel="stylesheet" href="_css/mypage.css?v=20261218m1"/>
 </head>
 <body class="d2 page-list lv3-page mp3-page">
 <%
@@ -30,7 +30,7 @@ NavMypageAsList = True
       <div class="mp3-cell is-all" id="mp3-cell-all">
         <span class="mp3-wv" aria-hidden="true"><span class="mp3-wv-in mp3-wv-fill"></span></span>
         <span class="mp3-all-body" id="mp3-all-body">
-          <span class="mp3-cell-label">전체</span>
+          <span class="mp3-cell-label" id="mp3-all-label">전체</span>
           <span class="mp3-all-pct"><b id="mp3-pct-all">0</b><em>%</em></span>
           <span class="mp3-cell-count"><b id="mp3-done-all">0</b><span id="mp3-all-all">/0</span></span>
         </span>
@@ -350,6 +350,7 @@ End Function
     var clone;
     var ids;
     var k;
+    var isFull;
 
     for(i = 0; i < rows.length; i++){
       p = pct(rows[i][1], rows[i][2]);
@@ -361,6 +362,11 @@ End Function
       document.getElementById('mp3-done-' + rows[i][0]).textContent = rows[i][3];
       document.getElementById('mp3-all-' + rows[i][0]).textContent = '/' + rows[i][4];
     }
+
+    /* 100% 달성: 라벨 교체 + 물결 없이 채움 */
+    isFull = pct(rows[0][1], rows[0][2]) >= 100;
+    document.getElementById('mp3-all-label').textContent = isFull ? '모든 학습 완료' : '전체';
+    cell.classList.toggle('is-full', isFull);   /* 100%는 처음부터 물결 없이 평평하게 차오름 */
 
     /* 전체 카드: 흰 글자 복제본을 채움 영역에만 보이게 겹친다 */
     if(old) cell.removeChild(old);
@@ -525,6 +531,9 @@ End Function
 
   renderSummary();
   render();
+  /* 최초 진입: 가이드 영상 · 실습 콘텐츠 현황도 게이지가 0에서부터 차오르게 */
+  refill('guide');
+  refill('sim');
 })();
 </script>
 </body>

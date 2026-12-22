@@ -9,8 +9,8 @@
         <button type="button" class="lv3-q-clear" id="lv3-q-clear" aria-label="검색어 지우기" hidden></button>
       </label>
       <div class="lv3-sort" role="group" aria-label="정렬">
-        <button type="button" class="lv3-sortbtn on" data-sort="no" aria-pressed="true">번호순</button>
+        <button type="button" class="lv3-sortbtn" data-sort="no" aria-pressed="false">번호순</button>
         <span class="lv3-sort-dot" aria-hidden="true">·</span>
-        <button type="button" class="lv3-sortbtn" data-sort="new" aria-pressed="false">최신순</button>
+        <button type="button" class="lv3-sortbtn on" data-sort="new" aria-pressed="true">최신순</button>
       </div>
     </div>

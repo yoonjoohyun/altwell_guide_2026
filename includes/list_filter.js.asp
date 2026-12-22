@@ -7,7 +7,7 @@
   var clearBtn = document.getElementById('lv3-q-clear');
   var countEl = document.getElementById('lv3-count');
   var btns = document.querySelectorAll('.lv3-sortbtn');
-  var state = { sort: 'no', q: '' };
+  var state = { sort: 'new', q: '' };
   var items = [];
   var empty;
   var i;

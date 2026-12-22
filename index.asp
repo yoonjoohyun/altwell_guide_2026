@@ -7,7 +7,7 @@
 <title>ALTWELL SMART GUIDE</title>
 <!--#include file="includes/fonts.asp"-->
 <!--#include file="includes/main_css.asp"-->
-<link rel="stylesheet" href="_css/index.css?v=20261216home4"/>
+<link rel="stylesheet" href="_css/index.css?v=20261222home8"/>
 </head>
 <body class="d1 page-home">
 <%

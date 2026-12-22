@@ -7,7 +7,7 @@
 <title>실습 콘텐츠 - ALTWELL SMART GUIDE</title>
 <!--#include file="includes/fonts.asp"-->
 <!--#include file="includes/main_css.asp"-->
-<link rel="stylesheet" href="_css/list.css?v=20261216final"/>
+<link rel="stylesheet" href="_css/list.css?v=20261222sort1"/>
 <link rel="stylesheet" href="_css/page_loading.css?v=20261023load7"/>
 </head>
 <body class="d2 page-list lv3-page lv3-sim">
